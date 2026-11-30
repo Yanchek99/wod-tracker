@@ -12,6 +12,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     get logs_url
 
     assert_response :success
+    assert_select 'h1', text: 'History'
     assert_select 'a[href=?]', workout_path(workouts(:murph))
     assert_select 'a[href=?]', workout_path(workouts(:amrap_couplet))
     assert_select 'a[href=?]', workout_path(workouts(:fran)), count: 0
@@ -319,6 +320,25 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     rope_card = css_select('.card.mb-3')[0]
     assert_select rope_card, "input[name$='[set_breakdown_text]']" do |elements|
       assert_not elements.first.ancestors('[hidden]').any?
+    end
+  end
+
+  test 'new log form hides the set breakdown field for a variable-rep-scheme lifting workout' do
+    workout = Workout.create!(name: 'Back Squat Ladder', score_type: :weight)
+    segment = workout.segments.create!(position: 1)
+    [5, 3, 3, 2, 1, 1, 1].each_with_index do |reps, index|
+      segment.exercises.create!(movement: movements(:back_squat), position: index + 1, reps: reps, load: 0)
+    end
+
+    get new_workout_log_url(workout)
+
+    assert_response :success
+    cards = css_select('.card.mb-3')
+    assert_equal 7, cards.size
+    cards.each do |card|
+      assert_select card, "input[name$='[set_breakdown_text]']" do |elements|
+        assert elements.first.ancestors('[hidden]').any?
+      end
     end
   end
 

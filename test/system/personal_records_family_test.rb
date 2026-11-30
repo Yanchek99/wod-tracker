@@ -19,9 +19,9 @@ class PersonalRecordsFamilyTest < ApplicationSystemTestCase
 
     visit family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
-    assert_selector '[data-rep-max-row-target="details"]', visible: false
+    assert_selector '[data-rep-max-row-target="details"]', visible: :hidden
     click_button 'Back Squat'
-    assert_selector '[data-rep-max-row-target="details"]', visible: true
+    assert_selector '[data-rep-max-row-target="details"]', visible: :visible
     assert_selector "[data-rep-max-row-target='details'] a[href='#{log_path(log)}']"
   end
 end

@@ -44,6 +44,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select '.fw-semibold', text: 'Back Squat', count: 1
     assert_select '[hidden]', count: 0
+    assert_select 'main.app-content button', count: 0
   end
 
   test 'weightlifting renders a loaded record with no rep count instead of a bare RM label' do

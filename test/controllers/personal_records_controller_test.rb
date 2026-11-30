@@ -31,6 +31,17 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select '.fw-semibold', text: 'Pull Up', count: 2
   end
 
+  test 'gymnastics renders a flat list without expand buttons' do
+    log = logs(:matt_amrap)
+    log.movement_logs.create!(movement: movements(:pullup), reps: 5, set_breakdown: [5])
+
+    get family_user_personal_records_url(users(:mathew), family: 'gymnastics')
+
+    assert_response :success
+    assert_select '.fw-semibold', text: 'Pull Up'
+    assert_select 'main.app-content button', count: 0
+  end
+
   test 'gymnastics shows the verified unbroken rep-max, not the aggregated reps total' do
     pullup = movements(:pullup)
     log = logs(:matt_amrap)

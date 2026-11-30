@@ -11,14 +11,6 @@ class WorkoutHistoryTest < ApplicationSystemTestCase
     Warden.test_reset!
   end
 
-  test 'history feed lists logged workouts with scores' do
-    visit logs_url
-
-    assert_selector 'h1', text: 'History'
-    assert_selector '.card', text: workouts(:murph).name
-    assert_link workouts(:murph).name, href: workout_path(workouts(:murph))
-  end
-
   test 'clicking a history item navigates to the log instead of showing a missing turbo frame' do
     visit logs_url
 

@@ -25,9 +25,18 @@ module StimulusCalculator
     end
 
     def trailing_rest?(exercise)
+      return false unless exercise.movement.family_rest?
+
       segment = exercise.segment
-      exercise.movement.family_rest? && segment.rounds.to_i > 1 && !segment.interval? &&
-        exercise == segment.exercises.max_by(&:position) && segment == segment.workout.segments.max_by(&:position)
+      repeated_rounds?(segment) && last?(exercise, segment.exercises) && last?(segment, segment.workout.segments)
+    end
+
+    def repeated_rounds?(segment)
+      segment.rounds.to_i > 1 && !segment.interval?
+    end
+
+    def last?(record, siblings)
+      record == siblings.max_by(&:position)
     end
 
     # One effort: the first set of an interval scheme, or one round.

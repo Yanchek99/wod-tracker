@@ -141,9 +141,11 @@ skill_levels:
   advanced:
     paces: { rep: 3.5, meter: 2.0 }
 skill_levels_source: drafted -- owner review
-# Volume: bodyweight gymnastics slows once one movement's total reps reach large volume (Murph's
-# 100/200/300). Fit to the two-sided CAP class-plan ranges: 1.2x from 75 reps was the best of the
-# tiers tried (thresholds 50-200, factors 1.1-1.7); a second, larger tier did not help.
+# Volume: bodyweight gymnastics slows once one movement's reps in one round or set reach large
+# volume (Murph's 100/200/300, not Barbara's five rounds of 20/30/40/50). Fit to the two-sided
+# CAP class-plan ranges, counting total reps: 1.2x from 75 reps was the best of the tiers tried
+# (thresholds 50-200, factors 1.1-1.7); a second, larger tier did not help. Counting reps per
+# round or set left the accuracy report unchanged; the tiers were not re-swept.
 skill_volume:
   large_from: 75
   factor: 1.2

@@ -34,6 +34,15 @@ module StimulusCalculator
       assert_in_delta 24, seconds(reference, reps: 20)
     end
 
+    # Five rounds of 20 is 100 reps in all, but 20 in one effort: no slowdown.
+    test 'volume is judged on one round, not the workout total' do
+      reference = StimulusReference.new(test_reference.data.merge('skill_volume' => { 'large_from' => 75, 'factor' => 1.2 }))
+      workout = build_workout('Rounds of 20', rounds: 5, movements: [{ movement: @box_jump, reps: 20 }])
+      exercise = workout.exercises.first
+
+      assert_in_delta 120, StimulusCalculator::Pace.seconds(exercise, StimulusCalculator::Volume.for(exercise), reference)
+    end
+
     private
 
     def seconds(reference = test_reference, **attrs)

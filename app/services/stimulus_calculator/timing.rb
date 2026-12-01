@@ -1,7 +1,9 @@
 module StimulusCalculator
   # Programming Basics pt 1: each movement's time, summed for a round, times the rounds, plus
-  # transitions. The fast time is that sum; the range runs to slow_factor x fast (the
-  # reference table says where that factor comes from). An AMRAP's expected rounds are its time cap over the round time.
+  # transitions. The fast time is that sum; the range runs to slow_factor x the work (the
+  # reference table says where that factor comes from) -- prescribed rest is fixed, so it is
+  # added at its own length and left out of the round time. An AMRAP's expected rounds are its
+  # time cap over the round time.
   # Every movement must have a pace -- a partial sum would understate the time -- and team
   # workouts get no range (their volume is shared).
   module Timing
@@ -19,10 +21,26 @@ module StimulusCalculator
       return {} unless total.positive?
 
       slow = reference.constant(:slow_factor)
-      result = { stimulus_range_low: total.round, stimulus_range_high: (total * slow).round }
+      work = total - rest_seconds(workout, reference)
+      result = range(total, work, slow)
       rounds = rounds_of(workout.governing_segment)
-      result.merge!(round_seconds(total / rounds, slow)) if workout.segments.one? && rounds > 1
+      result.merge!(round_seconds(work / rounds, slow)) if workout.segments.one? && rounds > 1
       result
+    end
+
+    # Fast: the whole workout. Slow: the work at slow pace plus the fixed rest.
+    def range(total, work, slow)
+      { stimulus_range_low: total.round, stimulus_range_high: (total + (work * (slow - 1))).round }
+    end
+
+    # Prescribed rest across the workout's segments and rounds.
+    def rest_seconds(workout, reference)
+      workout.segments.sum { |segment| segment_rest_seconds(segment, reference) }
+    end
+
+    def segment_rest_seconds(segment, reference)
+      segment.exercises.select { |exercise| exercise.movement.family_rest? }
+             .sum { |exercise| Pace.seconds(exercise, Volume.for(exercise), reference).to_f }
     end
 
     def amrap(workout, reference)

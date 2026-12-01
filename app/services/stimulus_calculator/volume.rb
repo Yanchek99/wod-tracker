@@ -13,13 +13,21 @@ module StimulusCalculator
 
     module_function
 
-    # Across all of the segment's rounds.
+    # Across all of the segment's rounds. A rest that ends each round of the workout's last
+    # segment is not taken after its last round (Barbara: four 3:00 rests across five rounds); in
+    # an earlier segment it is the rest before the next one.
     def for(exercise)
       segment = exercise.segment
       measured = measures(exercise)
       return { rep: reps_total(exercise) }.select { |_, value| value.positive? } if measured.empty?
 
-      measured.transform_values { |value| total(value, segment) }
+      measured.transform_values { |value| total(value, segment) - (trailing_rest?(exercise) ? value : 0) }
+    end
+
+    def trailing_rest?(exercise)
+      segment = exercise.segment
+      exercise.movement.family_rest? && segment.rounds.to_i > 1 && !segment.interval? &&
+        exercise == segment.exercises.max_by(&:position) && segment == segment.workout.segments.max_by(&:position)
     end
 
     # One effort: the first set of an interval scheme, or one round.

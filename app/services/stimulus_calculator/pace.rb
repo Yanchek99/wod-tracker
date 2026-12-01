@@ -2,8 +2,8 @@ module StimulusCalculator
   # Seconds for a volume of one movement at its load class (Loading), from the movement's bucket
   # in the reference table; nil when no bucket fits or a needed pace is missing (callers then
   # leave the value blank). A box, rope or wall-ball target above its typical height makes each
-  # rep slower, and a lower one faster. Bodyweight gymnastics slows with the movement's total
-  # volume in the workout (skill x volume).
+  # rep slower, and a lower one faster. Bodyweight gymnastics slows with the movement's volume
+  # in one effort -- one round or set (skill x volume).
   module Pace
     module_function
 
@@ -18,13 +18,13 @@ module StimulusCalculator
       parts.sum * height_factor(exercise, profile, reference) * volume_factor(exercise, profile, reference)
     end
 
-    # skill_volume's factor when the movement's total reps in the workout reach its large
-    # volume; 1 below that and outside the gymnastics skill buckets.
+    # skill_volume's factor when the movement's reps in one effort reach its large volume (Angie's
+    # 100 pull-ups, not Barbara's five rounds of 20); 1 below that and outside the skill buckets.
     def volume_factor(exercise, profile, reference)
       tier = reference.section(:skill_volume)
       return 1 unless profile.bucket.start_with?('skill:') && tier.any?
 
-      Volume.for(exercise)[:rep].to_i >= tier.fetch('large_from') ? tier.fetch('factor').to_f : 1
+      Volume.per_effort(exercise)[:rep].to_i >= tier.fetch('large_from') ? tier.fetch('factor').to_f : 1
     end
 
     # Prescribed height / typical height, within the table's bounds; 1 without both. A height

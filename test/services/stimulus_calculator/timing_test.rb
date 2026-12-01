@@ -101,15 +101,19 @@ module StimulusCalculator
       assert_nil StimulusCalculator.workout(workout, test_reference)[:stimulus_range_high]
     end
 
-    # 2 rounds of 400 m run (100 s) then 60 s rest: 200 + 120 s, plus one transition between the
-    # two runs -- rest rows don't count as movements to transition between.
-    test 'rest adds its time but no transitions or stimulus of its own' do
+    # 2 rounds of 400 m run (100 s) then 60 s rest: 200 + 60 s (no rest after the last round), plus
+    # one transition between the two runs -- rest rows don't count as movements to transition between.
+    test 'rest adds its time between rounds but no transitions or stimulus of its own' do
       rest = Movement.create!(name: 'Rest', family: :rest)
       workout = build_workout('Run Rest', rounds: 2,
                                           movements: [{ movement: movements(:run), distance: 400, distance_unit: :meter },
                                                       { movement: rest, duration_seconds: 60 }])
 
-      assert_equal 330, StimulusCalculator.workout(workout, test_reference)[:stimulus_range_low]
+      result = StimulusCalculator.workout(workout, test_reference)
+
+      assert_equal 270, result[:stimulus_range_low]
+      assert_equal 480, result[:stimulus_range_high] # the 210 s of work slows 2x; the 60 s rest does not
+      assert_equal [105, 210], result.values_at(:stimulus_round_seconds_low, :stimulus_round_seconds_high) # work only
       assert_equal({}, StimulusCalculator.exercise(workout.exercises.second, test_reference))
     end
 

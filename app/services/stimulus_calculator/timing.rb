@@ -60,17 +60,19 @@ module StimulusCalculator
     # Rounds for a rounds-scored AMRAP; total reps for a rep-scored one (blank without counted
     # reps). Any other score (calories, inches) gets no expected result.
     def expected_result(workout, round, slow_round)
-      return {} unless workout.score_round? || workout.score_rep?
+      per_round = score_per_round(workout)
+      return {} unless per_round&.positive?
 
-      segment = workout.governing_segment
-      bounds = expected_rounds(segment.time_seconds, round, slow_round)
-      if workout.score_rep?
-        reps = reps_per_round(segment)
-        return {} unless reps.positive?
+      bounds = expected_rounds(workout.governing_segment.time_seconds, round, slow_round)
+      { stimulus_range_low: bounds.first * per_round, stimulus_range_high: bounds.last * per_round }
+    end
 
-        bounds = bounds.map { |count| count * reps }
-      end
-      { stimulus_range_low: bounds.first, stimulus_range_high: bounds.last }
+    # What one round adds to the score: 1 for a rounds score, the round's reps for a reps score;
+    # nil for any other score.
+    def score_per_round(workout)
+      return 1 if workout.score_round?
+
+      reps_per_round(workout.governing_segment) if workout.score_rep?
     end
 
     # Whole rounds between the slow and the fast pace; at least one.

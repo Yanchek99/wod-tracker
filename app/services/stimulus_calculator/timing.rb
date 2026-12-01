@@ -24,7 +24,7 @@ module StimulusCalculator
       work = total - rest_seconds(workout, reference)
       result = range(total, work, slow)
       rounds = rounds_of(workout.governing_segment)
-      result.merge!(round_seconds(work / rounds, slow)) if workout.segments.one? && rounds > 1
+      result.merge!(round_seconds(work / rounds, slow)) if workout.segments.one? && rounds > 1 && work.positive?
       result
     end
 
@@ -43,19 +43,27 @@ module StimulusCalculator
              .sum { |exercise| Pace.seconds(exercise, Volume.for(exercise), reference).to_f }
     end
 
+    # A round's prescribed rest stays fixed: only its work slows, and the round time is the work.
     def amrap(workout, reference)
       segment = workout.governing_segment
       round = segment_seconds(segment, reference)
       return {} unless round&.positive? && segment.time_seconds
 
       slow = reference.constant(:slow_factor)
-      expected_result(workout, round, slow).merge(round_seconds(round, slow))
+      work = round - segment_rest_seconds(segment, reference)
+      return {} unless work.positive?
+
+      slow_round = round + (work * (slow - 1))
+      expected_result(workout, round, slow_round).merge(round_seconds(work, slow))
     end
 
-    # Rounds for a rounds-scored AMRAP; total reps for a rep-scored one (blank without counted reps).
-    def expected_result(workout, round, slow)
+    # Rounds for a rounds-scored AMRAP; total reps for a rep-scored one (blank without counted
+    # reps). Any other score (calories, inches) gets no expected result.
+    def expected_result(workout, round, slow_round)
+      return {} unless workout.score_round? || workout.score_rep?
+
       segment = workout.governing_segment
-      bounds = expected_rounds(segment.time_seconds, round, slow)
+      bounds = expected_rounds(segment.time_seconds, round, slow_round)
       if workout.score_rep?
         reps = reps_per_round(segment)
         return {} unless reps.positive?
@@ -66,8 +74,8 @@ module StimulusCalculator
     end
 
     # Whole rounds between the slow and the fast pace; at least one.
-    def expected_rounds(cap, round, slow)
-      [[(cap / (round * slow)).floor, 1].max, (cap / round).ceil]
+    def expected_rounds(cap, round, slow_round)
+      [[(cap / slow_round).floor, 1].max, (cap / round).ceil]
     end
 
     # The segment's fast time across its rounds (one round for an AMRAP), with a transition

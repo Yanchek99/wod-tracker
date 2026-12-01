@@ -10,6 +10,8 @@ module StimulusCalculator
       work = segment.exercises.sum do |exercise|
         Pace.seconds(exercise, Volume.per_effort(exercise), reference) || (return {})
       end.round
+      return {} unless work.positive?
+
       rest = length - work
       { stimulus_interval_work_seconds: work, stimulus_interval_rest_seconds_min: (rest if rest.positive?) }
     end

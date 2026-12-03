@@ -21,7 +21,7 @@ module StimulusCalculator
     end
 
     def goal(workout)
-      return 'heavy_find_max' if text(workout).match?(FIND_MAX) || workout.exercises.any?(&:max_load_prescription?)
+      return 'heavy_find_max' if text(workout).match?(FIND_MAX) || exercises(workout).any?(&:max_load_prescription?)
       return 'heavy_hold_percent' if stated_percent(workout)
 
       'heavy_ascending' if sets_in(workout).to_i > 1
@@ -62,8 +62,13 @@ module StimulusCalculator
     end
 
     def reps_in_set(workout)
-      exercise = workout.exercises.first
+      exercise = exercises(workout).first
       exercise && Volume.reps_per_set(exercise)
+    end
+
+    # In workout order, from the segments the caller has already loaded.
+    def exercises(workout)
+      workout.segments.flat_map(&:exercises)
     end
 
     def stated_percent(workout)
@@ -73,7 +78,7 @@ module StimulusCalculator
 
     def text(workout)
       [workout.name, workout.notes.to_plain_text, *workout.segments.flat_map { |s| [s.name, s.notes] },
-       *workout.exercises.map(&:notes)].compact.join(' ')
+       *exercises(workout).map(&:notes)].compact.join(' ')
     end
   end
 end

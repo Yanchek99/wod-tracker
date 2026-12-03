@@ -50,4 +50,28 @@ class StimulusRecalculationTest < ActiveSupport::TestCase
     assert_operator result.exercises_written, :>=, 1
     assert_operator result.workouts_written, :>=, 1
   end
+
+  test 'a dry run takes no more queries for more workouts' do
+    StimulusRecalculation.call(dry_run: true) # warm the schema and reference caches
+    before = count_queries { StimulusRecalculation.call(dry_run: true) }
+    3.times { |index| heavy_workout("Recalc Heavy #{index}") }
+
+    after = count_queries { StimulusRecalculation.call(dry_run: true) }
+
+    assert_equal before, after
+  end
+
+  private
+
+  def heavy_workout(name)
+    workout = Workout.create!(name:, score_type: :weight, notes: 'Build to a heavy set.')
+    workout.segments.create!(position: 1, rounds: 5).exercises.create!(movement: movements(:clean_and_jerk), position: 1, reps: 3)
+  end
+
+  def count_queries(&)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:cached] || payload[:name] == 'SCHEMA' }
+    ActiveSupport::Notifications.subscribed(counter, 'sql.active_record', &)
+    count
+  end
 end

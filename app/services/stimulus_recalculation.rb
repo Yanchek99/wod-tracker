@@ -18,7 +18,7 @@ class StimulusRecalculation
   end
 
   def call
-    Workout.includes(segments: { exercises: :movement }).find_each do |workout|
+    workouts.find_each do |workout|
       record(:workouts_written, workout, StimulusCalculator.workout(workout, @reference))
       workout.segments.flat_map(&:exercises).each do |exercise|
         record(:exercises_written, exercise, StimulusCalculator.exercise(exercise, @reference))
@@ -29,11 +29,19 @@ class StimulusRecalculation
 
   private
 
+  # Everything the calculator and the writer read, so a run costs queries per batch, not per record.
+  def workouts
+    Workout.with_rich_text_notes
+           .includes(:current_stimulus_prediction,
+                     segments: { exercises: [:current_stimulus_prediction, { movement: :movement_function_roles }] })
+  end
+
   def record(counter, target, values)
     open_values = values.select { |field, _| target[field].nil? }
     row = StimulusPredictionWriter::Row.new(values: open_values, source: :derived, model_version: MODEL_VERSION,
                                             confidence: nil)
-    outcome = @dry_run ? StimulusPredictionWriter.outcome(target, row) : StimulusPredictionWriter.write(target, row)
+    current = target.current_stimulus_prediction
+    outcome = @dry_run ? StimulusPredictionWriter.outcome(row, current) : StimulusPredictionWriter.write(target, row, current:)
     @counts[outcome == :created ? counter : outcome] += 1
   end
 end

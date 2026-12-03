@@ -50,6 +50,8 @@ module IntendedStimulus
 
   included do
     has_many :stimulus_predictions, dependent: :destroy
+    # Preloadable, for work across many records; it goes stale once a new row is written.
+    has_one :current_stimulus_prediction, -> { current }, class_name: 'StimulusPrediction', dependent: nil
     enum :stimulus_source, SOURCES, prefix: :stimulus_source
     include RangeOrdering
   end

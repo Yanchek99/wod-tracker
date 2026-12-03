@@ -11,10 +11,9 @@ module StimulusPredictionWriter
 
   module_function
 
-  # target: a Workout or Exercise.
-  def write(target, prediction)
-    outcome = outcome(target, prediction)
-    current = target.stimulus_predictions.current.first
+  # target: a Workout or Exercise. current: its current row, when the caller has preloaded it.
+  def write(target, prediction, current: target.stimulus_predictions.current.first)
+    outcome = outcome(prediction, current)
     current.update!(current: false) if outcome == :retired
     return outcome unless outcome == :created
 
@@ -27,9 +26,8 @@ module StimulusPredictionWriter
     :created
   end
 
-  # What write would do, without writing: :skipped, :retired, :unchanged or :created.
-  def outcome(target, prediction)
-    current = target.stimulus_predictions.current.first
+  # What write would do to a target with this current row, without writing: :skipped, :retired, :unchanged or :created.
+  def outcome(prediction, current)
     return current ? :retired : :skipped if prediction.values.empty?
     return :unchanged if same?(current, prediction)
 

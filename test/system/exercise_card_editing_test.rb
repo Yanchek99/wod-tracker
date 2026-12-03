@@ -38,7 +38,7 @@ class ExerciseCardEditingTest < ApplicationSystemTestCase
       click_on 'Add Exercise'
 
       within '.exercise' do
-        assert_equal '1', find('input[name$="[position]"]', visible: false).value
+        assert_equal '1', find('input[name$="[position]"]', visible: :all).value
         find('.ts-control input').set('Run')
         find('.ts-dropdown .option', text: 'Run').click
         click_on 'Distance'

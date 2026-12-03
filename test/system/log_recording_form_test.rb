@@ -17,12 +17,12 @@ class LogRecordingFormTest < ApplicationSystemTestCase
 
     pullup_card = all('.card.mb-3')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
 
-    assert_no_selector "input[name$='[duration_seconds]']", visible: true
+    assert_no_selector "input[name$='[duration_seconds]']", visible: :visible
     within pullup_card do
       click_on 'Edit'
     end
 
-    assert_selector "input[name$='[duration_seconds]']", visible: true
+    assert_selector "input[name$='[duration_seconds]']", visible: :visible
   end
 
   test 'load input is visible by default for a weight-scored set workout with no prescribed load' do
@@ -32,7 +32,7 @@ class LogRecordingFormTest < ApplicationSystemTestCase
     visit workout_url(workout)
     click_on 'Log'
 
-    assert_selector "input[name$='[load]']", visible: true
+    assert_selector "input[name$='[load]']", visible: :visible
   end
 
   test 'set breakdown text field accepts a comma-separated value' do
@@ -54,12 +54,12 @@ class LogRecordingFormTest < ApplicationSystemTestCase
 
     pullup_card = all('.card.mb-3')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
 
-    assert_no_selector "input[name$='[duration_seconds]']", visible: true
+    assert_no_selector "input[name$='[duration_seconds]']", visible: :visible
     within pullup_card do
-      find('select.movement').find('option', text: 'Push Up', exact_text: true).select_option
+      find('select.movement option', text: 'Push Up', exact_text: true).select_option
     end
 
-    assert_selector "input[name$='[duration_seconds]']", visible: true
+    assert_selector "input[name$='[duration_seconds]']", visible: :visible
   end
 
   test 'mobile recording inputs stay aligned when all metrics are visible' do

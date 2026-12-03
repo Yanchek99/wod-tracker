@@ -36,7 +36,7 @@ class WorkoutSortableKeyboardTest < ApplicationSystemTestCase
     # of exercises nested inside it (which also end in "[position]").
     assert_equal %w[1 2], all(
       '#workout-parts > .fields > .workout-part:not([hidden]) > input[name$="[position]"]',
-      visible: false
+      visible: :all
     ).map(&:value)
   end
 

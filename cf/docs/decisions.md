@@ -55,9 +55,23 @@ A workout's stimulus is **calculated** from its prescription, the way a programm
 writes it before anyone has done the workout. CrossFit describes how: estimate each
 movement's time, add them for a round, multiply by the rounds, then add transitions
 and fatigue (Programming Basics pt 1; L1 guide Fran lesson plan p88; L2 guide Mary
-lesson plan p76). CrossFit's posted Stimulus and Strategy text is used only to check
-the calculation, never as an input. Nothing in stimulus derivation or verification
-calls an LLM, and the stimulus admin tools never import workouts.
+lesson plan p76). CrossFit's posted Stimulus and Strategy text is never an input to the
+calculation. Nothing in stimulus derivation or verification calls an LLM, and the
+stimulus admin tools never import workouts.
+
+CrossFit Affiliate Programming (CAP) class plans are the source of truth. Values seeded
+from a plan are used as they are; the calculation fills the rest and is tuned against the
+plans. CAP is paid content, so only its numbers are stored, never its text, and the app
+never fetches it.
+
+Precedence, field by field (the page takes a low/high pair whole, never half from each):
+
+1. a value the owner authored on the workout or movement
+2. a value extracted from CrossFit's guidance, CAP included
+   (`db/seeds/workout_stimulus.rb`)
+3. the calculated prediction
+
+The first two live in the record's own columns, so a calculation never overwrites them.
 
 An earlier version learned stimulus from CrossFit's examples. It needed an LLM to
 read hundreds of texts, used up the Anthropic budget in a PR environment, and still
@@ -87,9 +101,15 @@ That table is reviewed in PRs, and every value names its source.
 - **Expected time:**
   - Fast time is the sum of volume × seconds per unit at the movement's load class,
     plus 10 s per transition (Programming Basics: about 10-15 s).
-  - The range runs from fast to 2 × fast (Rochet, "Hitting the Stimulus",
-    crossfit.com).
-  - An AMRAP's rounds are its time cap divided by the round time.
+  - The range runs from fast to 1.6 × fast. Rochet ("Hitting the Stimulus",
+    crossfit.com) says about 2 ×, but CAP's windows are narrower and 1.6 matches their
+    width.
+  - Prescribed rest is fixed time. It is added at its own length, never slowed, left out
+    of the round time, and not taken after the workout's last round.
+  - Bodyweight gymnastics slows by 1.2 × once one round or set reaches 75 reps of a
+    movement.
+  - An AMRAP's rounds are its time cap divided by the round, rest included. One scored in
+    reps multiplies by the reps in a round; any other score gets no expected result.
   - A movement with no pace leaves the time blank. A partial sum would understate
     it.
 - **Loading:**
@@ -104,12 +124,15 @@ That table is reviewed in PRs, and every value names its source.
     Elizabeth "moderate" (L2 pp54, 68), Diane's deadlift "Medium" (L2 p64).
   - Body weight only is `unloaded`.
 - **Per movement:**
-  - Sets guide: reps per set divided by the load class's unbroken chunk (light 15,
+  - Sets guide: reps per set divided by the load class's unbroken chunk (light 10,
     moderate 7, heavy 2), rounded up.
-  - Time ceiling: one effort at slow pace.
+  - Time ceiling: one effort at slow pace. A monostructural effort holds a steadier pace,
+    1.33 × fast (CAP's Nancy plan caps each 400 m run at 2:00).
   - Effort: from one effort's fast duration. Below 60 s is sprint, below 3 min is
     hard, below 10 min is threshold, anything longer is steady. These cut-offs are
     the app's own scale.
+  - A segment the athlete may split and order freely (`segments.partitioned`, for example
+    Murph) has no fixed effort, so its movements get none of these values.
 - **Heavy days:**
   - The goal comes from the prescription. "Build to", "find" or "max" means find a
     max. A stated % means hold that percentage. Repeated sets scored for load mean
@@ -128,23 +151,22 @@ extracted value. A rerun with identical values writes nothing. When the calculat
 nothing for a target, its current row is retired, so values from the earlier learner
 stop showing.
 
-Verification: `config/stimulus_claims.yml` records what CrossFit's posted text claims
-for each workout:
-- finish window, round time, rounds, %
-- per-movement loading, sets guide and time ceiling, for weighted movements only (an
-  unweighted movement's intensity is its volume, which the prescription states)
+The workout page shows less than is stored, because some values are for the scaling
+engine rather than the athlete. It hides the round time, loading and effort labels, shows
+sets rather than a time ceiling for weighted movements, and a time ceiling for
+monostructural ones. Calculated finish windows are rounded (Nancy
+reads 11:00-18:00).
 
-Claims are drafted by a regex proposer (`bin/rails stimulus:propose_claims`) and
-checked by a person. `StimulusAccuracy` (`bin/rails stimulus:accuracy`, also a step in
-the admin Stimulus tools) reports:
-- finish-window overlap
-- a stated-versus-calculated loading confusion matrix
-- sets-guide agreement
-- time-ceiling gaps
-- the worst misses
+Verification: `config/stimulus_claims.yml` records published values for 123 seeded
+workouts: 63 from CAP class plans, 48 from the public Open leaderboard (men's Rx, 80th-95th
+percentile), and 12 from CrossFit's benchmark and Hero pages and the L1/L2 guides. A claim
+can cover the result, round time, rounds or % of 1RM, plus loading, sets and time ceilings
+for weighted movements only (an unweighted movement's intensity is its volume, which the
+prescription states).
 
-It is a test of the reference table, not training. About 30 claimed workouts give a
-coarse estimate.
+`StimulusAccuracy` (`bin/rails stimulus:accuracy`, also a step in the admin Stimulus tools)
+compares the calculation with those claims. It is a test of the reference table, not
+training: corrections are edits to `config/stimulus_reference.yml`, reviewed in a PR.
 
 The scraper still saves CrossFit's text on new and reposted days, but no longer calls
 the LLM extractor on it (#1884's `IntendedStimulusParser` stays in the codebase,

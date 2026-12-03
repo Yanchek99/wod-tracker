@@ -82,3 +82,5 @@ jobs:
           reporter: github-pr-check 
           skip_install: true
           use_bundler: true
+          # Report offenses on unchanged lines too, so a RuboCop gem bump fails its own PR instead of master.
+          filter_mode: nofilter

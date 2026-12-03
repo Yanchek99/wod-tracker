@@ -20,7 +20,7 @@ class WorkoutSegmentPositionsTest < ApplicationSystemTestCase
       assert_hidden_position all('.exercise').last, '1'
 
       click_on 'Add Exercise'
-      positions = all('.exercise input[name$="[position]"]', visible: false).map(&:value)
+      positions = all('.exercise input[name$="[position]"]', visible: :all).map(&:value)
       assert_equal %w[1 2], positions, "expected 2 exercise positions, got #{positions.inspect}"
 
       within all('.exercise').last do
@@ -64,7 +64,7 @@ class WorkoutSegmentPositionsTest < ApplicationSystemTestCase
   private
 
   def assert_hidden_position(scope, value)
-    assert_equal value, scope.find('input[name$="[position]"]', visible: false).value
+    assert_equal value, scope.find('input[name$="[position]"]', visible: :all).value
   end
 
   # A `>` direct-child lookup, unlike assert_hidden_position: a segment's own hidden
@@ -75,6 +75,6 @@ class WorkoutSegmentPositionsTest < ApplicationSystemTestCase
   end
 
   def segment_position(scope)
-    scope.find(:css, ':scope > input[name$="[position]"]', visible: false).value
+    scope.find(:css, ':scope > input[name$="[position]"]', visible: :all).value
   end
 end

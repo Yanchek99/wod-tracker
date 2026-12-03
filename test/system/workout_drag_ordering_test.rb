@@ -183,7 +183,7 @@ class WorkoutDragOrderingTest < ApplicationSystemTestCase
     end
 
     positions = all('#segmented_exercises .exercise:not([hidden]) input[name$="[position]"]',
-                    visible: false).map(&:value)
+                    visible: :all).map(&:value)
     assert_equal %w[1 2], positions
 
     click_on 'Save Workout'

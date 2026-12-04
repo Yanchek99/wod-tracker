@@ -63,6 +63,16 @@ No environment runs a dedicated `worker` service: every environment processes So
 - Use Bootstrap/Sass conventions already present in the app.
 - Ensure forms, nested fields, Turbo frame responses, and system-testable workflows remain accessible and stable.
 
+## Design Spec
+
+The FigCraft file `~/Documents/ArtCraft/Agents/FigCraft/wod-tracker-new-look.figcraft` is the source of truth for how the app looks. It overrides the existing styling where they differ. Read it with the `figcraft` MCP tools, and only edit it when asked.
+
+- Before changing a screen, open its page in the file. Match the layout, wording and states, on phone and desktop, in light and dark.
+- Build each item on the Components page once, as a shared partial or style, and reuse it on every screen. Take colors from the `Theme` variables and type from the text styles instead of one-off values.
+- If a screen or state isn't in the file, ask before designing it in code.
+- Don't remove an existing feature because the design leaves it out. Ask first.
+- If you can't open the file, say so instead of guessing.
+
 ## CrossFit Domain Knowledge
 
 CrossFit is the subject matter of this app. Before implementing domain logic, read `cf/docs/OVERVIEW.md`.

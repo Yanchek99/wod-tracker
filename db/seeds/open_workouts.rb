@@ -813,7 +813,7 @@ Workout.find_or_create_by(name: 'Open 20.5') do |workout|
   segment.exercises.build(movement: wall_ball_shot, position: 3, reps: 120,
                           female_load: 14, male_load: 20, load_unit: :lb,
                           female_distance: 9, male_distance: 10, distance_unit: :foot)
-end
+end.segments.find_by!(position: 1).update!(partitioned: true)
 
 # ==============================================================================
 # 2021

@@ -422,7 +422,7 @@ Workout.find_or_create_by(name: 'Clovis') do |workout|
   segment.exercises.build(movement: run, position: 1, reps: 1, distance: 16000, distance_unit: :meter)
   # rubocop:enable Style/NumericLiterals
   segment.exercises.build(movement: burpee_pull_up, position: 2, reps: 150)
-end
+end.segments.find_by!(position: 1).update!(partitioned: true)
 
 # ==============================================================================
 # Coe
@@ -1719,7 +1719,7 @@ Workout.find_or_create_by(name: 'Liam') do |workout|
   segment.exercises.build(movement: rope_climb, position: 4, reps: 10, distance: 15, distance_unit: :foot)
   segment.exercises.build(movement: run, position: 5, reps: 1, distance: 800, distance_unit: :meter, notes: 'Carry a plate.', female_load: 25, male_load: 45,
                           load_unit: :lb)
-end
+end.segments.find_by!(position: 1).update!(partitioned: true)
 
 # ==============================================================================
 # Locke
@@ -2129,7 +2129,7 @@ Workout.find_or_create_by(name: 'Murph') do |workout|
   segment.exercises.build(movement: push_up, position: 3, reps: 200)
   segment.exercises.build(movement: air_squat, position: 4, reps: 300)
   segment.exercises.build(movement: run, position: 5, reps: 1, distance: 1600, distance_unit: :meter)
-end
+end.segments.find_by!(position: 1).update!(partitioned: true)
 
 # ==============================================================================
 # Nate
@@ -2820,7 +2820,7 @@ Workout.find_or_create_by(name: 'Spehar') do |workout|
   segment.exercises.build(movement: thruster, position: 1, reps: 100, female_load: 95, male_load: 135, load_unit: :lb)
   segment.exercises.build(movement: chest_to_bar_pull_up, position: 2, reps: 100)
   segment.exercises.build(movement: run, position: 3, reps: 1, distance: 9600, distance_unit: :meter)
-end
+end.segments.find_by!(position: 1).update!(partitioned: true)
 
 # ==============================================================================
 # Stephen

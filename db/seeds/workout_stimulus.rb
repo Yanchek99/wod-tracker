@@ -37,7 +37,8 @@
     }
   },
   'Barbara' => {
-    range: [900, 1200],
+    # 5 rounds of 3:00-4:00 plus the four 3:00 rests between them.
+    range: [1620, 1920],
     exercises: {
       'Pull-up' => { sets_max: 2 },
       'Push-up' => { sets_max: 4 }

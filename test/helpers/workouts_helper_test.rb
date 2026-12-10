@@ -101,6 +101,15 @@ class WorkoutsHelperTest < ActionView::TestCase
     assert_equal '5-5-5-5-5 Back Squat', lifting_sets_line(workout)
   end
 
+  test 'does not collapse a set-based lifting scheme that carries a relative load' do
+    workout = Workout.new(name: 'Back Squat 5x5 at 80%', score_type: :weight)
+    segment = workout.segments.build(rounds: 5, position: 1)
+    segment.exercises.build(movement: movements(:back_squat), position: 1, reps: 5,
+                            load_percent: 80, load_percent_of: :one_rep_max)
+
+    assert_nil lifting_sets_line(workout)
+  end
+
   test 'does not collapse a set-based lifting scheme that carries prescribed loads' do
     workout = Workout.new(name: 'Deadlift Percentages', score_type: :weight)
     segment = workout.segments.build(position: 1)

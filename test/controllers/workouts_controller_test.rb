@@ -203,6 +203,15 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 150, Workout.last.exercises.first.load_percent
   end
 
+  test 'reopens the Load panel when only the relative load basis is submitted' do
+    params = relative_load_workout_params
+    params[:segments_attributes]['0'][:exercises_attributes]['0'][:load_percent] = ''
+    post workouts_url, params: { workout: params }
+
+    assert_response :unprocessable_content
+    assert_select '.collapse.show[id$="-load"]'
+  end
+
   test 'should show workout' do
     get workout_url(@workout)
     assert_response :success

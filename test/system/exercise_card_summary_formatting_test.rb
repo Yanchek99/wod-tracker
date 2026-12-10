@@ -34,6 +34,20 @@ class ExerciseCardSummaryFormattingTest < ApplicationSystemTestCase
 
   teardown { Warden.test_reset! }
 
+  test 'renders a body-weight relative load after local save' do
+    visit new_workout_url
+    click_on 'Add Exercise'
+
+    within '.exercise' do
+      select_movement 'Deadlift'
+      fill_in 'Reps', with: '5'
+      open_optional_group 'Load'
+      fill_in 'Load %', with: '150'
+      select 'Body weight', from: '% of'
+      save_exercise_card '5 Deadlifts (1½× BW)'
+    end
+  end
+
   test 'renders distance before movement with load after local save' do
     visit new_workout_url
     click_on 'Add Exercise'

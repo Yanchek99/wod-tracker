@@ -187,6 +187,22 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate exercise, :load_bearing?
   end
 
+  test 'should create workout with a relative load' do
+    post workouts_url, params: { workout: relative_load_workout_params }
+
+    exercise = Workout.last.exercises.first
+    assert_nil exercise.load
+    assert_equal 150, exercise.load_percent
+    assert_predicate exercise, :load_percent_of_body_weight?
+  end
+
+  test 'does not convert a relative load percent for a metric user' do
+    users(:mathew).update!(unit_system: :metric)
+    post workouts_url, params: { workout: relative_load_workout_params }
+
+    assert_equal 150, Workout.last.exercises.first.load_percent
+  end
+
   test 'should show workout' do
     get workout_url(@workout)
     assert_response :success
@@ -375,5 +391,18 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     ActiveSupport::Notifications.subscribed(callback, 'sql.active_record', &)
 
     counts
+  end
+
+  def relative_load_workout_params
+    {
+      name: 'Relative Load Workout',
+      score_type: :time,
+      segments_attributes: {
+        '0' => { position: 1, exercises_attributes: {
+          '0' => { movement_id: movements(:deadlift).id, position: 1, reps: 1,
+                   load_percent: 150, load_percent_of: 'body_weight' }
+        } }
+      }
+    }
   end
 end

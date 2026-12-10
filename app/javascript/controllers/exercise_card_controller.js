@@ -4,7 +4,7 @@ export default class extends Controller {
   static targets = [
     "summaryButton", "summaryText", "expandButton", "editor", "movementSelect",
     "repsInput", "durationInput",
-    "loadInput", "femaleLoadInput", "maleLoadInput",
+    "loadInput", "femaleLoadInput", "maleLoadInput", "loadPercentInput", "loadPercentOfInput",
     "distanceInput", "femaleDistanceInput", "maleDistanceInput", "distanceUnitSelect",
     "caloriesInput", "femaleCaloriesInput", "maleCaloriesInput"
   ]
@@ -133,10 +133,31 @@ export default class extends Controller {
       this.movementNameForSummaryMetric(movementName, prefix.metric)
     ].filter(Boolean).join(" ")
     const details = this.additionalMetrics(metrics, prefix.metric)
+    const parts = [
+      details.length > 0 ? this.additionalMetricsText(details) : "",
+      this.relativeLoadText()
+    ].filter(Boolean)
 
-    if (details.length === 0) return movementText
+    if (parts.length === 0) return movementText
 
-    return `${movementText} (${this.additionalMetricsText(details)})`
+    return `${movementText} (${parts.join(" / ")})`
+  }
+
+  // Mirrors MetricsHelper#relative_load_msg: `1½× BW` for quarter multiples of body weight, else
+  // `60% BW`; `80% 1RM` for a percent of the athlete's 1-rep max.
+  relativeLoadText() {
+    if (!this.hasLoadPercentInputTarget || !this.hasLoadPercentOfInputTarget) return ""
+
+    const percent = parseInt(this.loadPercentInputTarget.value, 10)
+    const basis = this.loadPercentOfInputTarget.value
+    if (!(percent > 0) || !basis) return ""
+    if (basis === "one_rep_max") return `${percent}% 1RM`
+
+    const fraction = { 0: "", 25: "¼", 50: "½", 75: "¾" }[percent % 100]
+    if (fraction === undefined) return `${percent}% BW`
+
+    const whole = Math.floor(percent / 100)
+    return `${whole > 0 ? whole : ""}${fraction}× BW`
   }
 
   movementName() {

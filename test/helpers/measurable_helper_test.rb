@@ -3,6 +3,28 @@ require 'test_helper'
 class MeasurableHelperTest < ActionView::TestCase
   include MetricsHelper
 
+  def relative_exercise(percent, basis)
+    Exercise.new(movement: movements(:deadlift), reps: 1, load_percent: percent, load_percent_of: basis)
+  end
+
+  test 'relative_load_msg shows body weight in quarter multiples, else a percent' do
+    assert_equal '1½× BW', relative_load_msg(relative_exercise(150, :body_weight))
+    assert_equal '1× BW', relative_load_msg(relative_exercise(100, :body_weight))
+    assert_equal '¾× BW', relative_load_msg(relative_exercise(75, :body_weight))
+    assert_equal '60% BW', relative_load_msg(relative_exercise(60, :body_weight))
+  end
+
+  test 'relative_load_msg shows a 1RM percent' do
+    assert_equal '80% 1RM', relative_load_msg(relative_exercise(80, :one_rep_max))
+  end
+
+  test 'renders a relative load in the prescription' do
+    exercise = workouts(:fran).segments.first.exercises.create!(movement: movements(:deadlift), position: 3, reps: 1,
+                                                                load_percent: 150, load_percent_of: :body_weight)
+
+    assert_includes measurable_message(exercise), '(1½× BW)'
+  end
+
   test 'does not render blank load metrics in workout prescriptions' do
     assert_equal '5 Back Squats', measurable_message(exercises(:back_squat_5x5_back_squat))
   end

@@ -20,6 +20,21 @@ class WorkoutFingerprintTest < ActiveSupport::TestCase
     assert_not_equal build_fran('Base').content_fingerprint, heavier.content_fingerprint
   end
 
+  test 'relative load changes the fingerprint' do
+    heavier = build_fran('Heavier')
+    heavier.segments.first.exercises.first.assign_attributes(load: nil, load_percent: 150, load_percent_of: :body_weight)
+    lighter = build_fran('Lighter')
+    lighter.segments.first.exercises.first.assign_attributes(load: nil, load_percent: 100, load_percent_of: :body_weight)
+
+    assert_not_equal heavier.content_fingerprint, lighter.content_fingerprint
+  end
+
+  test 'an exercise without a relative load adds no relative load keys' do
+    workout = build_fran('Plain')
+
+    assert_not_includes workout.send(:canonical_exercise, workout.segments.first.exercises.first).keys, :load_percent
+  end
+
   test 'notes do not change the fingerprint' do
     noted = build_fran('Noted')
     noted.segments.first.exercises.first.notes = '1 1/2 body weight'

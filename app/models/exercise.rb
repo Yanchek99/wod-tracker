@@ -29,7 +29,7 @@ class Exercise < ApplicationRecord
             numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :duration_seconds, :female_load, :male_load,
             :distance, :female_distance, :male_distance, :female_calories, :male_calories,
-            :stimulus_sets_max, :stimulus_duration_max, :stimulus_rest_max_seconds,
+            :stimulus_sets_max, :stimulus_duration_max, :stimulus_rest_max_seconds, :load_percent,
             numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :distance_units_per_rep,
             numericality: { only_integer: true, greater_than: 0 },
@@ -43,6 +43,7 @@ class Exercise < ApplicationRecord
   validate :prescription_values_are_unambiguous
   validate :distance_units_per_rep_matches_prescribed_distance
   validate :implement_count_requires_load
+  validate :relative_load_is_complete
 
   def score_component
     return distance_score_component if distance_units_per_rep.present?
@@ -120,6 +121,16 @@ class Exercise < ApplicationRecord
     return if implement_count.to_i <= 1 # a single implement is the default and needs no load
 
     errors.add(:implement_count, 'requires a load') unless load_bearing?
+  end
+
+  def relative_load_is_complete
+    return if load_percent.blank? && load_percent_of.blank?
+
+    errors.add(:load_percent, :blank) if load_percent.blank?
+    errors.add(:load_percent_of, :blank) if load_percent_of.blank?
+    return unless [load, female_load, male_load].any?(&:present?)
+
+    errors.add(:load_percent, 'cannot be set with a fixed load')
   end
 
   def distance_units_per_rep_matches_prescribed_distance

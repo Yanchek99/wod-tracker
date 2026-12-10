@@ -5,6 +5,9 @@ module ExercisePrescription
 
   included do
     enum :distance_unit, { meter: 0, foot: 1, inch: 2 }, prefix: :distance_unit
+    # A load prescribed relative to the athlete instead of fixed pounds: load_percent of their body
+    # weight or of their 1-rep max on this movement. `load` stays blank (it always means pounds).
+    enum :load_percent_of, { body_weight: 0, one_rep_max: 1 }, prefix: :load_percent_of
 
     before_validation :canonicalize_load_input
   end
@@ -32,7 +35,22 @@ module ExercisePrescription
   end
 
   def load_bearing?
-    load.present? || female_load.present? || male_load.present?
+    load.present? || female_load.present? || male_load.present? || relative_load?
+  end
+
+  def relative_load?
+    load_percent.present?
+  end
+
+  # The relative load in pounds for this athlete, rounded to the nearest 5 lb, or nil when the
+  # athlete has no base to take it from (no logged 1-rep max on this movement).
+  def relative_load_for(user)
+    return unless relative_load? && user
+
+    base = load_percent_of_body_weight? ? user.weight : user.one_rep_max(movement)
+    return if base.blank?
+
+    ((base * load_percent / 100.0) / 5).round * 5
   end
 
   def max_load_prescription?

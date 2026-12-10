@@ -49,6 +49,12 @@ class User < ApplicationRecord
     workouts.find_by(id: workout.id).present?
   end
 
+  # Heaviest load logged for a single rep of the movement: the PRs page's 1-rep record (a log with
+  # distance, duration or calories alongside is a different test).
+  def one_rep_max(movement)
+    movement_logs.where(movement:, reps: 1, distance: nil, duration_seconds: nil, calories: nil).maximum(:load)
+  end
+
   def personal_records
     candidates = movement_logs
                  .where('reps IS NOT NULL OR load IS NOT NULL OR distance IS NOT NULL ' \

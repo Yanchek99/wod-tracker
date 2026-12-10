@@ -1,6 +1,17 @@
 require 'test_helper'
 
 class UserTest < ActiveSupport::TestCase
+  test 'one_rep_max ignores logs with distance, duration or calories' do
+    user = users(:mathew)
+    log = user.logs.create!(workout: workouts(:fran), score_type: :time)
+    log.movement_logs.create!(movement: movements(:deadlift), reps: 1, load: 275)
+    log.movement_logs.create!(movement: movements(:deadlift), reps: 1, load: 400, duration_seconds: 60)
+    log.movement_logs.create!(movement: movements(:deadlift), reps: 1, load: 405, distance: 10, distance_unit: :meter)
+    log.movement_logs.create!(movement: movements(:deadlift), reps: 1, load: 410, calories: 5)
+
+    assert_equal 275, user.one_rep_max(movements(:deadlift))
+  end
+
   test 'name is first and last names' do
     brooke = users(:brooke)
     assert_equal "#{brooke.first_name} #{brooke.last_name}", brooke.name

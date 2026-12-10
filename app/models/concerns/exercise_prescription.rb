@@ -10,6 +10,7 @@ module ExercisePrescription
     enum :load_percent_of, { body_weight: 0, one_rep_max: 1 }, prefix: :load_percent_of
 
     before_validation :canonicalize_load_input
+    validate :relative_load_is_complete
   end
 
   # Transient input unit (lb/kg/pood) for a load being written from a form, import, or seed. Loads
@@ -87,6 +88,16 @@ module ExercisePrescription
       value = self[attribute]
       self[attribute] = LoadEquivalence.to_lb(value, @load_unit) if value.present?
     end
+  end
+
+  def relative_load_is_complete
+    return if load_percent.blank? && load_percent_of.blank?
+
+    errors.add(:load_percent, :blank) if load_percent.blank?
+    errors.add(:load_percent_of, :blank) if load_percent_of.blank?
+    return unless [load, female_load, male_load].any?(&:present?)
+
+    errors.add(:load_percent, 'cannot be set with a fixed load')
   end
 
   def prescription_values_are_unambiguous

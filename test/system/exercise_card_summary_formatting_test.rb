@@ -1,30 +1,6 @@
 require 'application_system_test_case'
 
-module ExerciseCardSummaryFormattingSystemHelpers
-  def setup_summary_formatting_test
-    login_as users(:mathew), scope: :user
-    Movement.find_or_create_by!(name: 'Dumbbell Overhead Walking Lunge')
-  end
-
-  def open_optional_group(name)
-    execute_script("document.querySelectorAll('select.movement').forEach((select) => select.tomselect?.close())")
-    toggle = find('button.exercise-editor__optional-toggle', text: name)
-
-    click_optional_group_toggle(toggle) if toggle['aria-expanded'] == 'false'
-    assert_selector 'button.exercise-editor__optional-toggle[aria-expanded="true"]', text: name
-  end
-
-  def click_optional_group_toggle(toggle)
-    toggle.click
-  rescue Selenium::WebDriver::Error::ElementClickInterceptedError
-    execute_script('arguments[0].click()', toggle)
-  end
-
-  def select_movement(name)
-    find('.ts-control input').set(name)
-    find('.ts-dropdown .option', text: name).click
-  end
-end
+require_relative '../support/exercise_card_summary_formatting_system_helpers'
 
 class ExerciseCardSummaryFormattingTest < ApplicationSystemTestCase
   include ExerciseCardSummaryFormattingSystemHelpers
@@ -33,20 +9,6 @@ class ExerciseCardSummaryFormattingTest < ApplicationSystemTestCase
   setup { setup_summary_formatting_test }
 
   teardown { Warden.test_reset! }
-
-  test 'renders a body-weight relative load after local save' do
-    visit new_workout_url
-    click_on 'Add Exercise'
-
-    within '.exercise' do
-      select_movement 'Deadlift'
-      fill_in 'Reps', with: '5'
-      open_optional_group 'Load'
-      fill_in 'Load %', with: '150'
-      select 'Body weight', from: '% of'
-      save_exercise_card '5 Deadlifts (1½× BW)'
-    end
-  end
 
   test 'renders distance before movement with load after local save' do
     visit new_workout_url

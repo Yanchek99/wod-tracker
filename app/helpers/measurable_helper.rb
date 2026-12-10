@@ -1,4 +1,6 @@
 module MeasurableHelper
+  include RelativeLoadHelper
+
   def measurable_message(measurable)
     [measurable_movement_msg(measurable), measurable_additional_metrics(measurable), measurable_set_breakdown(measurable),
      measurable_notes(measurable)].compact.join(' ')

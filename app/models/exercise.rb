@@ -43,7 +43,6 @@ class Exercise < ApplicationRecord
   validate :prescription_values_are_unambiguous
   validate :distance_units_per_rep_matches_prescribed_distance
   validate :implement_count_requires_load
-  validate :relative_load_is_complete
 
   def score_component
     return distance_score_component if distance_units_per_rep.present?
@@ -121,16 +120,6 @@ class Exercise < ApplicationRecord
     return if implement_count.to_i <= 1 # a single implement is the default and needs no load
 
     errors.add(:implement_count, 'requires a load') unless load_bearing?
-  end
-
-  def relative_load_is_complete
-    return if load_percent.blank? && load_percent_of.blank?
-
-    errors.add(:load_percent, :blank) if load_percent.blank?
-    errors.add(:load_percent_of, :blank) if load_percent_of.blank?
-    return unless [load, female_load, male_load].any?(&:present?)
-
-    errors.add(:load_percent, 'cannot be set with a fixed load')
   end
 
   def distance_units_per_rep_matches_prescribed_distance

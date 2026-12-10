@@ -83,6 +83,7 @@ class Log < ApplicationRecord
     metrics_for_movement_log(exercise).each do |metric|
       assign_performance(movement_log, metric, movement_log_metric_value(metric, exercise))
     end
+    movement_log.load = exercise.relative_load_for(user) if exercise.relative_load?
     auto_populate_set_breakdown(movement_log, exercise)
     movement_log
   end

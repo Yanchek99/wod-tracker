@@ -1,0 +1,12 @@
+#!/usr/bin/env -S ruby --disable-gems
+# Usage: script/agents/design_approved ISSUE_NUMBER
+# Exits 0 when Matt approved the issue's latest design post, 1 otherwise.
+require 'json'
+require 'open3'
+require_relative 'lib/design_approval'
+
+issue = ARGV.fetch(0) { abort 'usage: script/agents/design_approved ISSUE_NUMBER' }
+out, status = Open3.capture2('gh', 'issue', 'view', issue, '--json', 'comments')
+abort "design_approved: gh issue view #{issue} failed" unless status.success?
+
+exit DesignApproval.approved?(comments: JSON.parse(out).fetch('comments')) ? 0 : 1

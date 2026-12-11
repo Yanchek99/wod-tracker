@@ -471,9 +471,9 @@ tom-select@^2.7.0:
     "@orchidjs/sifter" "^1.1.0"
     "@orchidjs/unicode-variants" "^1.1.2"
 
-trix@^2.1.19:
-  version "2.1.19"
-  resolved "https://registry.yarnpkg.com/trix/-/trix-2.1.19.tgz#1eb5dfd44a41e6179df5b0c17fdea13d10ae805d"
-  integrity sha512-E7RA3EOeUiUwNJlrF5onIOkqCA06xUU6GmHOVxXyMnGMValrDK3Ce7uaMVgiVUOvVt4mzUERAHAzD10mxoLpOg==
+trix@^2.1.20:
+  version "2.1.20"
+  resolved "https://registry.yarnpkg.com/trix/-/trix-2.1.20.tgz#06d63dec50880be22e0331ea9273a3b93d3fd075"
+  integrity sha512-0eMlrJeXyyTYODf1ObkJDr0Rk1SXKDbjvGWos8SGblKylUhuQy5j3hF8is01tBBkAag5lHtMai2juwqL4DdaIQ==
   dependencies:
     dompurify "^3.2.5"

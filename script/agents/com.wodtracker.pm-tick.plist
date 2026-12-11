@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd job for the agent pipeline's PM tick (spec #2065). Replace REPO and HOME with absolute paths, then:
+    cp script/agents/com.wodtracker.pm-tick.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.wodtracker.pm-tick.plist
+  To stop it: launchctl bootout gui/$(id -u)/com.wodtracker.pm-tick
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.wodtracker.pm-tick</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>REPO/script/agents/pm_tick</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>1800</integer>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>HOME/Library/Logs/wod-tracker-agents/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>HOME/Library/Logs/wod-tracker-agents/launchd.log</string>
+</dict>
+</plist>

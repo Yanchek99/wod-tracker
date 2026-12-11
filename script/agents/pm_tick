@@ -1,0 +1,56 @@
+#!/bin/bash
+# One scheduled PM run (spec #2065). launchd runs this every 30 minutes.
+# Cheap checks come first, with no LLM call: lock, backoff, kill switch.
+set -uo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+state="${WOD_AGENTS_STATE_DIR:-$HOME/.cache/wod-tracker-agents}"
+logdir="${WOD_AGENTS_LOG_DIR:-$HOME/Library/Logs/wod-tracker-agents}"
+mkdir -p "$state" "$logdir"
+log="$logdir/pm.log"
+say() { echo "$(date -u +%FT%TZ) $*" >> "$log"; }
+
+# 1. Lock: one tick at a time. A lock older than 2 hours is a crashed tick.
+lock="$state/tick.lock"
+if [[ -d "$lock" ]] && (( $(date +%s) - $(stat -f %m "$lock") > 7200 )); then
+  rmdir "$lock"; say "removed stale lock"
+fi
+if ! mkdir "$lock" 2>/dev/null; then say "skip: another tick is running"; exit 0; fi
+trap 'rmdir "$lock"' EXIT
+
+# 2. Backoff after a usage-limit failure.
+if [[ -f "$state/backoff-until" ]] && (( $(date +%s) < $(cat "$state/backoff-until") )); then
+  say "skip: backing off until $(date -r "$(cat "$state/backoff-until")" -u +%FT%TZ)"; exit 0
+fi
+
+# 3. Environment: the App's settings, and a runtime copy of the allowlist.
+env_file="$HOME/.config/wod-tracker-agents/env"
+[[ -f "$env_file" ]] || { say "skip: $env_file missing (see AGENTS.md, Agent pipeline)"; exit 0; }
+set -a; source "$env_file"; set +a
+export AGENT_RUBY="${AGENT_RUBY:-$HOME/.rvm/rubies/ruby-4.0.9/bin/ruby}"
+agent_path="$repo/script/agents/bin:$(dirname "$AGENT_RUBY"):$HOME/.rvm/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+export PATH="$agent_path" LANG=en_US.UTF-8
+export WOD_AGENTS_SETTINGS="$state/settings.json"
+sed -e "s#__AGENTS_BIN__:__PATH__#$agent_path#" -e "s#__AGENT_RUBY__#$AGENT_RUBY#" \
+    -e "s#__APP_SLUG__#$GITHUB_APP_SLUG#g" -e "s#__BOT_USER_ID__#$GITHUB_APP_BOT_USER_ID#g" \
+    "$repo/script/agents/settings.json" > "$WOD_AGENTS_SETTINGS"
+
+# 4. Kill switch: agent:paused on the pinned "Agent pipeline" issue.
+paused="$(gh issue list --state open --label agent:paused --search 'in:title "Agent pipeline"' --json title \
+  --jq '[.[] | select(.title == "Agent pipeline")] | length' 2>>"$log")" || { say "skip: gh failed"; exit 0; }
+if [[ "$paused" != "0" ]]; then say "skip: paused"; exit 0; fi
+
+# 5. The PM run itself.
+cd "$repo" && git fetch -q origin master
+say "tick start"
+out="$(claude -p --agent pm --permission-mode dontAsk --settings "$WOD_AGENTS_SETTINGS" \
+  --max-budget-usd 3 "Run one tick." < /dev/null 2>&1)"
+status=$?
+echo "$out" >> "$log"
+say "tick end (exit $status)"
+
+# 6. Back off 2 hours on a usage limit, so Matt's own sessions keep priority.
+if (( status != 0 )) && grep -qiE 'usage limit|rate limit' <<< "$out"; then
+  echo $(( $(date +%s) + 7200 )) > "$state/backoff-until"; say "backing off 2h"
+fi
+exit 0

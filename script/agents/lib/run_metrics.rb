@@ -20,12 +20,14 @@ module RunMetrics
   end
 
   def self.from_lines(lines)
-    records = lines.filter_map { |line| parse(line) }
-    usages = records.select { |r| r['type'] == 'assistant' && r.dig('message', 'usage') }
-                    .to_h { |r| [r.dig('message', 'id'), r.dig('message', 'usage')] }
-    cost_state = records.reverse.find { |r| r['type'] == 'cost-state' }
-    denied = records.select { |r| r['type'] == 'user' }.flat_map { |r| denials(r) }
-    build(usages.values, cost_state, denied)
+    records = lines.filter_map { |line| parse(line) }.group_by { |r| r['type'] }
+    build(usages(records.fetch('assistant', [])), records.fetch('cost-state', []).last,
+          records.fetch('user', []).flat_map { |r| denials(r) })
+  end
+
+  # One usage per message id: a streamed message can span several records.
+  def self.usages(assistant_records)
+    assistant_records.filter_map { |r| r['message'] }.select { |m| m['usage'] }.to_h { |m| [m['id'], m['usage']] }.values
   end
 
   def self.parse(line)
@@ -62,5 +64,5 @@ module RunMetrics
       denied: denied
     )
   end
-  private_class_method :parse, :denials, :text_of, :build
+  private_class_method :parse, :usages, :denials, :text_of, :build
 end

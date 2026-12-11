@@ -1,0 +1,13 @@
+#!/usr/bin/env -S ruby --disable-gems
+# Usage: script/agents/retro_due STATE_DIR
+# Exits 0 when the weekly retrospective is due (STATE_DIR/last-retro holds the last run), 1 otherwise.
+require 'time'
+require_relative 'lib/retro_schedule'
+
+path = File.join(ARGV.fetch(0) { abort 'usage: script/agents/retro_due STATE_DIR' }, 'last-retro')
+last_run = begin
+  Time.iso8601(File.read(path).strip)
+rescue Errno::ENOENT, ArgumentError
+  nil
+end
+exit RetroSchedule.due?(now: Time.now.getlocal, last_run:) ? 0 : 1

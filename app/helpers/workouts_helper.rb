@@ -123,9 +123,11 @@ module WorkoutsHelper
 
   private
 
-  # A load worth showing per set: a real prescribed weight, not the load: 0 find-a-max sentinel.
+  # A load worth showing per set: a real prescribed weight or a relative load (80% 1RM), not the
+  # load: 0 find-a-max sentinel.
   def prescribed_load?(exercise)
-    exercise.female_load.present? || exercise.male_load.present? || exercise.load.to_i.positive?
+    exercise.female_load.present? || exercise.male_load.present? || exercise.load.to_i.positive? ||
+      exercise.relative_load?
   end
 
   # workout_as_text's per-segment lines: the segment's own prescription (suppressed for the

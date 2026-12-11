@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_185926) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,6 +105,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_185926) do
     t.datetime "updated_at", precision: nil, null: false
     t.integer "stimulus_rest_max_seconds"
     t.integer "stimulus_effort"
+    t.integer "load_percent"
+    t.integer "load_percent_of"
     t.index ["movement_id"], name: "index_exercises_on_movement_id"
     t.index ["position", "segment_id"], name: "index_exercises_on_position_and_segment_id", unique: true
     t.index ["segment_id"], name: "index_exercises_on_segment_id"

@@ -19,7 +19,8 @@ module WorkoutExtraction
         type: 'object',
         properties: ModelSchema.properties_for(
           Exercise,
-          except: %w[id workout_id movement_id segment_id created_at updated_at position notes stimulus_source] +
+          except: %w[id workout_id movement_id segment_id created_at updated_at position notes stimulus_source
+                     load_percent load_percent_of] +
                   Exercise::STIMULUS_FIELDS,
           overrides: { movement_name: { type: 'string' } }
         ),

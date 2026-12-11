@@ -1,6 +1,28 @@
 require 'test_helper'
 
 class LogTest < ActiveSupport::TestCase
+  def relative_deadlift_workout(basis)
+    workout = Workout.create!(name: "Relative #{basis}", score_type: :time)
+    workout.segments.create!(position: 1)
+           .exercises.create!(movement: movements(:deadlift), position: 1, reps: 1,
+                              load_percent: 100, load_percent_of: basis)
+    workout
+  end
+
+  test "prefills a relative load from the athlete's body weight" do
+    log = relative_deadlift_workout(:body_weight).logs.build(user: users(:mathew), score_type: :time)
+    log.build_movement_logs
+
+    assert_equal 195, log.movement_logs.first.load
+  end
+
+  test 'leaves a 1RM-relative load blank without a 1RM' do
+    log = relative_deadlift_workout(:one_rep_max).logs.build(user: users(:mathew), score_type: :time)
+    log.build_movement_logs
+
+    assert_nil log.movement_logs.first.load
+  end
+
   test 'builds one movement recording per set for set-based lifting workouts' do
     log = workouts(:back_squat_5x5).logs.build(user: users(:mathew), score_type: :weight)
     log.build_movement_logs

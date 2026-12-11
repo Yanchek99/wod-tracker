@@ -226,9 +226,9 @@ CF_PROGRAM.schedules.find_or_initialize_by(workout: karen).update(posted_at: pos
 linda = Workout.find_or_create_by(name: 'Linda') do |workout|
   workout.score_type = :time
   segment = workout.segments.build(interval_scheme: '10-9-8-7-6-5-4-3-2-1', position: 1)
-  segment.exercises.build(movement: deadlift, position: 1, reps: 1, notes: '1 1/2 body weight')
-  segment.exercises.build(movement: bench_press, position: 2, reps: 1, notes: 'body weight')
-  segment.exercises.build(movement: clean, position: 3, reps: 1, notes: '3/4 body weight')
+  segment.exercises.build(movement: deadlift, position: 1, reps: 1, load_percent: 150, load_percent_of: :body_weight)
+  segment.exercises.build(movement: bench_press, position: 2, reps: 1, load_percent: 100, load_percent_of: :body_weight)
+  segment.exercises.build(movement: clean, position: 3, reps: 1, load_percent: 75, load_percent_of: :body_weight)
 end
 
 CF_PROGRAM.schedules.find_or_initialize_by(workout: linda).update(posted_at: posted_at_on.call(Date.new(2018, 1, 18)))
@@ -336,7 +336,7 @@ CF_PROGRAM.schedules.find_or_initialize_by(workout: kelly).update(posted_at: pos
 lynne = Workout.find_or_create_by(name: 'Lynne') do |workout|
   workout.score_type = :rep
   segment = workout.segments.build(rounds: 5, position: 1)
-  segment.exercises.build(movement: bench_press, position: 1, reps: 0, notes: 'body weight')
+  segment.exercises.build(movement: bench_press, position: 1, reps: 0, load_percent: 100, load_percent_of: :body_weight)
   segment.exercises.build(movement: pull_up, position: 2, reps: 30)
 end
 

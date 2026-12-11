@@ -1,5 +1,5 @@
 - has_distance = f.object.distance.present? || f.object.female_distance.present? || f.object.male_distance.present? || f.object.distance_unit.present?
-- has_load = f.object.load.present? || f.object.female_load.present? || f.object.male_load.present? || f.object.implement_count.present?
+- has_load = f.object.load.present? || f.object.female_load.present? || f.object.male_load.present? || f.object.implement_count.present? || f.object.load_percent.present? || f.object.load_percent_of.present?
 - has_calories = f.object.calories.present? || f.object.female_calories.present? || f.object.male_calories.present?
 - has_stimulus = f.object.stimulus_loading.present? || f.object.stimulus_sets_max.present? || f.object.stimulus_duration_max.present?
 - distance_units_hidden = f.object.distance_units_per_rep.blank? && !has_distance
@@ -59,6 +59,8 @@
                     = f.input :load, label: false, input_html: { value: load_input_value(f.object.load), data: { 'exercise-card-target': 'loadInput' } }
                   .col-6.col-md-3 = f.input :female_load, label: "Female load (#{load_display_unit})", input_html: { value: load_input_value(f.object.female_load), data: { 'exercise-card-target': 'femaleLoadInput' } }
                   .col-6.col-md-3 = f.input :male_load, label: "Male load (#{load_display_unit})", input_html: { value: load_input_value(f.object.male_load), data: { 'exercise-card-target': 'maleLoadInput' } }
+                  .col-6.col-md-3 = f.input :load_percent, label: 'Load %', input_html: { data: { 'exercise-card-target': 'loadPercentInput' } }
+                  .col-6.col-md-3 = f.input :load_percent_of, label: '% of', collection: [['Body weight', 'body_weight'], ['1RM', 'one_rep_max']], include_blank: true, input_html: { data: { 'exercise-card-target': 'loadPercentOfInput' } }
                   .col-6.col-md-3 data-implement-count-target="field" hidden=(!f.object.movement&.supports_implement_count?)
                     .workout-form__field-label = field_label.call(:implement_count, 'Implements', 'e.g. 2 = double dumbbell')
                     = f.input :implement_count, label: false

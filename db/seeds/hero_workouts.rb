@@ -1889,7 +1889,7 @@ Workout.find_or_create_by(name: 'Martin') do |workout|
   workout.team_size = 2
   workout.notes = 'With a partner. Deadlifts at bodyweight.'
   segment.exercises.build(movement: row, position: 1, reps: 1, distance: 2000, distance_unit: :meter)
-  segment.exercises.build(movement: deadlift, position: 2, reps: 100, notes: 'Bodyweight.')
+  segment.exercises.build(movement: deadlift, position: 2, reps: 100, load_percent: 100, load_percent_of: :body_weight)
   segment.exercises.build(movement: thruster, position: 3, reps: 50, female_load: 30, male_load: 43, load_unit: :kg)
   segment.exercises.build(movement: row, position: 4, reps: 1, distance: 1000, distance_unit: :meter)
   segment.exercises.build(movement: hand_release_push_up, position: 5, reps: 100)
@@ -2280,9 +2280,9 @@ Workout.find_or_create_by(name: 'Otis') do |workout|
   workout.ladder_step = 1
   workout.notes = 'Ascending ladder: 1 rep of each movement, then 2 of each, then 3 of each, and so on ' \
                   'for as long as 15 minutes allow. Post total reps.'
-  segment.exercises.build(movement: back_squat, position: 1, reps: 1, notes: '1 1/2 body weight')
-  segment.exercises.build(movement: shoulder_press, position: 2, reps: 1, notes: '3/4 body weight')
-  segment.exercises.build(movement: deadlift, position: 3, reps: 1, notes: '1 1/2 body weight')
+  segment.exercises.build(movement: back_squat, position: 1, reps: 1, load_percent: 150, load_percent_of: :body_weight)
+  segment.exercises.build(movement: shoulder_press, position: 2, reps: 1, load_percent: 75, load_percent_of: :body_weight)
+  segment.exercises.build(movement: deadlift, position: 3, reps: 1, load_percent: 150, load_percent_of: :body_weight)
 end
 
 # ==============================================================================

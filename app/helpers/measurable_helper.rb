@@ -1,4 +1,6 @@
 module MeasurableHelper
+  include RelativeLoadHelper
+
   def measurable_message(measurable)
     [measurable_movement_msg(measurable), measurable_additional_metrics(measurable), measurable_set_breakdown(measurable),
      measurable_notes(measurable)].compact.join(' ')
@@ -46,11 +48,15 @@ module MeasurableHelper
   end
 
   def measurable_additional_metrics(measurable)
-    metrics = additional_metrics(measurable)
-    return if metrics.empty?
-    return "(#{sex_specific_metrics_msg(metrics)})" if grouped_sex_specific_metrics?(metrics)
+    parts = [additional_metrics_msg(additional_metrics(measurable)), relative_load_msg(measurable)].compact
+    "(#{parts.join(' / ')})" if parts.any?
+  end
 
-    "(#{metrics.map { |metric| metric_unit_msg(metric) }.join(' / ')})"
+  def additional_metrics_msg(metrics)
+    return if metrics.empty?
+    return sex_specific_metrics_msg(metrics) if grouped_sex_specific_metrics?(metrics)
+
+    metrics.map { |metric| metric_unit_msg(metric) }.join(' / ')
   end
 
   # A single set (one round, one entry, e.g. one line of a "5x5 Back Squat") isn't a "breakdown"

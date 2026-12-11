@@ -29,7 +29,7 @@ class Exercise < ApplicationRecord
             numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :duration_seconds, :female_load, :male_load,
             :distance, :female_distance, :male_distance, :female_calories, :male_calories,
-            :stimulus_sets_max, :stimulus_duration_max, :stimulus_rest_max_seconds,
+            :stimulus_sets_max, :stimulus_duration_max, :stimulus_rest_max_seconds, :load_percent,
             numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :distance_units_per_rep,
             numericality: { only_integer: true, greater_than: 0 },

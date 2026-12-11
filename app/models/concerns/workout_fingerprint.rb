@@ -10,8 +10,7 @@ module WorkoutFingerprint
   # Independent of the workout's name, its schedules, and the database ids of its
   # parts, so the same prescription always fingerprints the same regardless of when
   # it is scheduled. Free-text notes are intentionally excluded: they are not a stable
-  # prescription field, and bodyweight/percentage loads currently parked in notes are
-  # tracked for proper modeling separately (see cf/docs/decisions.md, #1684).
+  # prescription field; relative loads (percent of body weight or 1RM) are their own columns (#70).
   def content_fingerprint
     parts = segments.reject(&:marked_for_destruction?)
     return if parts.empty?
@@ -104,6 +103,13 @@ module WorkoutFingerprint
     }
   end
 
+  # Added only when set, so workouts without a relative load keep their existing content_key.
+  def relative_load_identity(exercise)
+    return {} unless exercise.relative_load?
+
+    { load_percent: exercise.load_percent, load_percent_of: exercise.load_percent_of }
+  end
+
   def canonical_exercise(exercise)
     {
       movement_id: exercise.movement_id,
@@ -121,7 +127,8 @@ module WorkoutFingerprint
       distance_units_per_rep: exercise.distance_units_per_rep,
       calories: exercise.calories,
       female_calories: exercise.female_calories,
-      male_calories: exercise.male_calories
+      male_calories: exercise.male_calories,
+      **relative_load_identity(exercise)
     }
   end
 

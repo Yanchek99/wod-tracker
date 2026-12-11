@@ -29,6 +29,20 @@ Post it as its own issue comment. The newest marker wins.
 <one plain sentence on what happened>
 ```
 
+## Closing retrospective
+
+End your final comment (your final `stage=qa` or `stage=blocked` marker comment) with this block. You're the expert on your stage: say honestly what would make it work better. One line each; "none" is fine.
+
+```
+<!-- agent-retro agent=developer -->
+- **Slowed me down / made me guess:**
+- **Missing from my input (and which stage should have supplied it):**
+- **Tool, permission or doc I lacked:**
+- **What I'd change (my instructions, an earlier stage, or the process):**
+```
+
+Don't report your own tokens or cost; the PM adds measured numbers.
+
 ## Rules
 
 - **No Claude attribution.** No `Co-Authored-By` or "Generated with" lines in commits or PRs.

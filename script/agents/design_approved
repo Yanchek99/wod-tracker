@@ -6,8 +6,10 @@ require 'open3'
 require_relative 'lib/design_approval'
 
 issue = ARGV.fetch(0) { abort 'usage: script/agents/design_approved ISSUE_NUMBER' }
+slug = ENV.fetch('GITHUB_APP_SLUG') { abort 'design_approved: GITHUB_APP_SLUG is not set' }
 out, status = Open3.capture2('gh', 'issue', 'view', issue, '--json', 'comments')
 abort "design_approved: gh issue view #{issue} failed" unless status.success?
 
 # launchd runs have no UTF-8 locale, so gh's output would read as US-ASCII.
-exit DesignApproval.approved?(comments: JSON.parse(out.force_encoding(Encoding::UTF_8)).fetch('comments')) ? 0 : 1
+exit DesignApproval.approved?(comments: JSON.parse(out.force_encoding(Encoding::UTF_8)).fetch('comments'),
+                              designer_login: "app/#{slug}") ? 0 : 1

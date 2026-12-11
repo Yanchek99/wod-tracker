@@ -30,10 +30,11 @@ set -a; source "$env_file"; set +a
 export AGENT_RUBY="${AGENT_RUBY:-$HOME/.rvm/rubies/ruby-4.0.9/bin/ruby}"
 agent_path="$repo/script/agents/bin:$(dirname "$AGENT_RUBY"):$HOME/.rvm/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 export PATH="$agent_path" LANG=en_US.UTF-8
-export WOD_AGENTS_SETTINGS="$state/settings.json"
-sed -e "s#__AGENTS_BIN__:__PATH__#$agent_path#" -e "s#__AGENT_RUBY__#$AGENT_RUBY#" \
-    -e "s#__APP_SLUG__#$GITHUB_APP_SLUG#g" -e "s#__BOT_USER_ID__#$GITHUB_APP_BOT_USER_ID#g" \
-    "$repo/script/agents/settings.json" > "$WOD_AGENTS_SETTINGS"
+export AGENTS_BIN="$repo/script/agents/bin" AGENT_PATH="$agent_path"
+export WOD_AGENTS_SETTINGS="$state/settings-pm.json" WOD_AGENTS_WORKER_SETTINGS="$state/settings-worker.json"
+"$AGENT_RUBY" --disable-gems "$repo/script/agents/render_settings" pm "$WOD_AGENTS_SETTINGS" &&
+  "$AGENT_RUBY" --disable-gems "$repo/script/agents/render_settings" worker "$WOD_AGENTS_WORKER_SETTINGS" ||
+  { say "skip: could not render settings"; exit 0; }
 
 # 4. Kill switch: agent:paused on the pinned "Agent pipeline" issue.
 paused="$(gh issue list --state open --label agent:paused --search 'in:title "Agent pipeline"' --json title \
@@ -43,7 +44,8 @@ if [[ "$paused" != "0" ]]; then say "skip: paused"; exit 0; fi
 # 5. The PM run itself.
 cd "$repo" && git fetch -q origin master
 say "tick start"
-out="$(claude -p --agent pm --permission-mode dontAsk --settings "$WOD_AGENTS_SETTINGS" \
+# --setting-sources skips settings.local.json, so Matt's own allowed commands never widen the allowlist.
+out="$(claude -p --agent pm --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_SETTINGS" \
   --max-budget-usd 3 "Run one tick." < /dev/null 2>&1)"
 status=$?
 echo "$out" >> "$log"

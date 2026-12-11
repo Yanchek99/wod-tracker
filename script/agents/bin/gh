@@ -1,0 +1,19 @@
+#!/bin/bash
+# gh shim for unattended agent runs: acts as the GitHub App, never as Matt.
+# Mints (or reuses) an installation token, then runs the real gh.
+set -euo pipefail
+shim_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+agents_dir="$(dirname "$shim_dir")"
+
+real_gh=""
+IFS=: read -ra path_entries <<< "$PATH"
+for dir in "${path_entries[@]}"; do
+  [[ "$dir" == "$shim_dir" ]] && continue
+  if [[ -x "$dir/gh" ]]; then real_gh="$dir/gh"; break; fi
+done
+[[ -n "$real_gh" ]] || { echo "gh shim: real gh not found on PATH" >&2; exit 127; }
+
+# AGENT_RUBY pins the interpreter for launchd runs, whose PATH has no rvm Ruby.
+GH_TOKEN="$("${AGENT_RUBY:-ruby}" --disable-gems "$agents_dir/github_app_token")"
+export GH_TOKEN
+exec "$real_gh" "$@"

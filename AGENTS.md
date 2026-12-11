@@ -88,6 +88,19 @@ CrossFit is the subject matter of this app. Before implementing domain logic, re
 - Verify changes with the most relevant commands available.
 - If verification is skipped or blocked, report exactly what was not run and why.
 
+## Agent Pipeline
+
+Unattended agents build issues end to end (spec: #2065). Matt talks to the PM (`claude --agent pm`), approves designs, and reviews and merges PRs.
+
+- **Board:** one stage label per issue: `agent:triage → needs-spec → needs-design → design-review → ready-for-dev → in-progress → qa → in-review`, plus `agent:blocked`. Only issues with an `agent:` label are in scope.
+- **Agents:** `.claude/agents/` holds `pm`, `developer` and `reviewer`.
+- **Scheduling:** launchd runs `script/agents/pm_tick` every 30 minutes, with the allowlist in `script/agents/settings.json` (it never applies to interactive sessions).
+- **GitHub identity:** unattended runs act as a GitHub App through `script/agents/bin/gh`. Its settings live in `~/.config/wod-tracker-agents/env` (`GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_BOT_USER_ID`, `GITHUB_APP_PRIVATE_KEY_PATH`).
+- **Status:** every agent posts `<!-- agent-state stage=… agent=… session=… pr=… attempts=… at=… -->` as an issue comment. The newest marker wins.
+- **Design approval:** only `script/agents/design_approved N` decides it: a comment by `Yanchek99` starting with `approved`, posted after the latest `<!-- agent-design-post -->`.
+- **Pause:** add `agent:paused` to the pinned "Agent pipeline" issue. Running sessions finish, and nothing new starts.
+- **Logs:** `~/Library/Logs/wod-tracker-agents/pm.log`.
+
 ## Agent Behavioral Guidelines
 
 - State assumptions before implementing. If uncertain or multiple interpretations exist, ask rather than picking silently.

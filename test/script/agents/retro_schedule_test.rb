@@ -22,6 +22,16 @@ class RetroScheduleTest < ActiveSupport::TestCase
     assert RetroSchedule.due?(now: local('2026-12-15T09:00'), last_run: local('2026-12-07T06:10'))
   end
 
+  test 'not due again within a day of a failed attempt' do
+    assert_not RetroSchedule.due?(now: local('2026-12-14T09:00'), last_run: local('2026-12-07T06:10'),
+                                  last_attempt: local('2026-12-14T06:05'))
+  end
+
+  test 'due again a day after a failed attempt' do
+    assert RetroSchedule.due?(now: local('2026-12-15T06:10'), last_run: local('2026-12-07T06:10'),
+                              last_attempt: local('2026-12-14T06:05'))
+  end
+
   private
 
   def local(stamp)

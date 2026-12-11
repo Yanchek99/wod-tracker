@@ -1,9 +1,13 @@
 # The weekly retrospective runs on the first PM tick after Monday 06:00 local
 # time, once a week, even when the Mac slept through Monday (#2065 addendum).
+# A failed attempt waits a day before retrying, so a broken retro can't re-run
+# (and spend) on every 30-minute tick or crowd out the normal ticks.
 module RetroSchedule
   DAY = 86_400
 
-  def self.due?(now:, last_run:)
+  def self.due?(now:, last_run:, last_attempt: nil)
+    return false if last_attempt && now - last_attempt < DAY
+
     last_run.nil? || last_run < boundary(now)
   end
 

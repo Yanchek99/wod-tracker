@@ -1,13 +1,15 @@
 #!/usr/bin/env -S ruby --disable-gems
 # Usage: script/agents/retro_due STATE_DIR
-# Exits 0 when the weekly retrospective is due (STATE_DIR/last-retro holds the last run), 1 otherwise.
+# Exits 0 when the weekly retrospective is due, 1 otherwise. STATE_DIR/last-retro holds the last
+# successful run and STATE_DIR/last-retro-attempt the last attempt.
 require 'time'
 require_relative 'lib/retro_schedule'
 
-path = File.join(ARGV.fetch(0) { abort 'usage: script/agents/retro_due STATE_DIR' }, 'last-retro')
-last_run = begin
-  Time.iso8601(File.read(path).strip)
+state_dir = ARGV.fetch(0) { abort 'usage: script/agents/retro_due STATE_DIR' }
+read_time = lambda do |name|
+  Time.iso8601(File.read(File.join(state_dir, name)).strip)
 rescue Errno::ENOENT, ArgumentError
   nil
 end
-exit RetroSchedule.due?(now: Time.now.getlocal, last_run:) ? 0 : 1
+exit RetroSchedule.due?(now: Time.now.getlocal, last_run: read_time.call('last-retro'),
+                        last_attempt: read_time.call('last-retro-attempt')) ? 0 : 1

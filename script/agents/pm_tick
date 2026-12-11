@@ -52,8 +52,11 @@ if "$AGENT_RUBY" --disable-gems "$repo/script/agents/retro_due" "$state"; then
   kind=retro
   if [[ -f "$state/last-retro" ]]; then since="$(cat "$state/last-retro")"; else since="$(date -u -v-7d +%FT%TZ)"; fi
   export WOD_AGENTS_RETRO_SINCE="$since"
-  # The retro edits agent instructions, so it works in its own worktree off master.
-  args=("${common[@]}" --worktree "retro-$(date +%F)" --settings "$retro_settings" --max-budget-usd 5 "Run the weekly retrospective.")
+  # Stamp the attempt first: a failed retro waits a day instead of re-running every tick.
+  date -u +%FT%TZ > "$state/last-retro-attempt"
+  # The retro edits AGENTS.md, so it works in its own worktree off master. A unique
+  # name per attempt avoids colliding with a failed attempt's locked worktree.
+  args=("${common[@]}" --worktree "retro-$(date +%Y%m%d-%H%M)" --settings "$retro_settings" --max-budget-usd 5 "Run the weekly retrospective.")
 else
   kind=tick
   args=("${common[@]}" --settings "$WOD_AGENTS_SETTINGS" --max-budget-usd 3 "Run one tick.")
@@ -63,7 +66,9 @@ out="$(claude "${args[@]}" < /dev/null 2>>"$log")"
 status=$?
 echo "$out" >> "$log"
 say "$kind end (exit $status)"
-if (( status == 0 )) && [[ "$kind" == retro ]]; then date -u +%FT%TZ > "$state/last-retro"; fi
+if [[ "$kind" == retro ]]; then
+  if (( status == 0 )); then date -u +%FT%TZ > "$state/last-retro"; else say "retro failed; retrying no sooner than a day from now"; fi
+fi
 
 # 6. Record the run for the weekly totals (the PM's own cost never reaches an issue otherwise).
 KIND="$kind" "$AGENT_RUBY" --disable-gems -rjson -rtime -e '

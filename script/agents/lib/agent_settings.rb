@@ -3,14 +3,14 @@ require 'json'
 # Renders the runtime settings file for an unattended agent run from the
 # committed allowlist (script/agents/settings.json). Three roles:
 #   pm     - the PM tick: launches and lists background sessions, edits no files
-#   retro  - the PM's weekly retrospective: pm, plus edits to AGENTS.md only. Claude Code
+#   retro  - the PM's weekly retrospective: metrics and AGENTS.md edits, no session launches. Claude Code
 #            lets only a person approve writes to .claude/agents, so agent changes are proposed in issues.
 #   worker - developer and reviewer sessions, which may not run claude at all
 # Built in Ruby rather than sed so paths and slugs are never re-parsed.
 module AgentSettings
   ROLES = %i[pm retro worker].freeze
-  PM_ONLY_ALLOW = ['Bash(claude --bg *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)',
-                   'Bash(script/agents/run_metrics *)', 'Bash(script/agents/tick_totals *)'].freeze
+  LAUNCH_ALLOW = ['Bash(claude --bg *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)'].freeze
+  METRICS_ALLOW = ['Bash(script/agents/run_metrics *)', 'Bash(script/agents/tick_totals *)'].freeze
   FILE_EDIT_ALLOW = %w[Edit Write].freeze
   RETRO_ALLOW = ['Edit(AGENTS.md)'].freeze
   PM_DENY = ['Bash(claude *bypassPermissions*)', 'Bash(claude *dangerously*)', 'Bash(claude *--permission-mode acceptEdits*)',
@@ -43,12 +43,16 @@ module AgentSettings
   end
 
   # The PM edits no files; its weekly retro may edit AGENTS.md only.
+  # The retro launches no sessions: a worker session would escape its AGENTS.md-only limit.
   def self.apply_pm(permissions, retro:)
-    permissions['allow'] = (permissions['allow'] - FILE_EDIT_ALLOW) + PM_ONLY_ALLOW
-    permissions['deny'] += PM_DENY
-    return unless retro
-
-    permissions['allow'] += RETRO_ALLOW
+    permissions['allow'] -= FILE_EDIT_ALLOW
+    if retro
+      permissions['allow'] += METRICS_ALLOW + RETRO_ALLOW
+      permissions['deny'] += WORKER_DENY
+    else
+      permissions['allow'] += LAUNCH_ALLOW + METRICS_ALLOW
+      permissions['deny'] += PM_DENY
+    end
   end
   private_class_method :protected_paths, :apply_worker, :apply_pm
 

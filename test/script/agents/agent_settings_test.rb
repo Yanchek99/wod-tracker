@@ -75,7 +75,9 @@ class AgentSettingsTest < ActiveSupport::TestCase
     assert_includes permissions['deny'], 'Edit(.claude/**)'
     assert_includes permissions['deny'], 'Edit(//repo/script/agents/**)'
     assert_includes permissions['deny'], 'Edit(//repo/.claude/agents/**)'
-    assert_includes permissions['allow'], 'Bash(claude --bg *)'
+    assert_not(permissions['allow'].any? { |rule| rule.start_with?('Bash(claude') })
+    assert_includes permissions['deny'], 'Bash(claude *)'
+    assert_includes permissions['allow'], 'Bash(script/agents/run_metrics *)'
   end
 
   test 'the retro role keeps bypass mode disabled' do

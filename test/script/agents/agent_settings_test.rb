@@ -2,7 +2,8 @@ require 'test_helper'
 require_relative '../../../script/agents/lib/agent_settings'
 
 class AgentSettingsTest < ActiveSupport::TestCase
-  TEMPLATE = { 'permissions' => { 'allow' => ['Bash(git status*)'], 'deny' => ['Bash(gh pr merge*)'] } }.freeze
+  TEMPLATE = { 'permissions' => { 'allow' => ['Bash(git status*)', 'Read', 'Edit', 'Write'],
+                                  'deny' => ['Bash(gh pr merge*)', 'Edit(.claude/**)'] } }.freeze
   VALUES = AgentSettings::Values.new(agents_bin: '/repo/script/agents/bin', path: '/repo/script/agents/bin:/usr/bin',
                                      ruby: '/rubies/4.0.9/bin/ruby', slug: 'wod-agents', bot_user_id: '42')
 
@@ -49,10 +50,45 @@ class AgentSettingsTest < ActiveSupport::TestCase
     assert_includes deny, 'Edit(//repo/.claude/agents/**)'
   end
 
+  test 'the pm cannot edit files' do
+    allow = render(:pm)['permissions']['allow']
+
+    assert_includes allow, 'Read'
+    assert_not(allow.any? { |rule| rule.start_with?('Edit', 'Write') })
+  end
+
+  test 'the pm can run the metrics scripts' do
+    allow = render(:pm)['permissions']['allow']
+
+    assert_includes allow, 'Bash(script/agents/run_metrics *)'
+    assert_includes allow, 'Bash(script/agents/tick_totals *)'
+  end
+
+  test 'the retro role can edit agent instructions only' do
+    permissions = render(:retro)['permissions']
+
+    assert_includes permissions['allow'], 'Edit(.claude/agents/**)'
+    assert_includes permissions['allow'], 'Edit(AGENTS.md)'
+    assert_not_includes permissions['allow'], 'Edit'
+    assert_not_includes permissions['deny'], 'Edit(.claude/**)'
+    assert_includes permissions['deny'], 'Edit(.claude/settings*)'
+    assert_includes permissions['deny'], 'Edit(//repo/script/agents/**)'
+    assert_not_includes permissions['deny'], 'Edit(//repo/.claude/agents/**)'
+    assert_includes permissions['allow'], 'Bash(claude --bg *)'
+  end
+
+  test 'the retro role keeps bypass mode disabled' do
+    assert_equal 'disable', render(:retro)['permissions']['disableBypassPermissionsMode']
+  end
+
+  test 'an unknown role raises' do
+    assert_raises(ArgumentError) { render(:admin) }
+  end
+
   test 'the template is not mutated' do
     render(:pm)
 
-    assert_equal ['Bash(git status*)'], TEMPLATE['permissions']['allow']
+    assert_equal ['Bash(git status*)', 'Read', 'Edit', 'Write'], TEMPLATE['permissions']['allow']
   end
 
   private

@@ -65,7 +65,8 @@ yarn-debug.log*
 !/app/assets/builds/.keep
 
 # AI
-/.claude
+/.claude/*
+!/.claude/agents/
 /.worktrees/
 /.superpowers/
 

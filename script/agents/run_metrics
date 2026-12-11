@@ -1,0 +1,13 @@
+#!/usr/bin/env -S ruby --disable-gems
+# Usage: script/agents/run_metrics SESSION_ID
+# Prints one `agent-metrics` line for a finished Claude Code session. Always exits 0,
+# so a missing transcript never stops the PM from moving an issue.
+require_relative 'lib/run_metrics'
+
+session = ARGV.fetch(0, '')
+path = Dir.glob(File.expand_path("~/.claude/projects/*/#{File.basename(session)}.jsonl")).first unless session.empty?
+if path
+  puts RunMetrics.from_lines(File.readlines(path, encoding: 'UTF-8')).to_line
+else
+  puts '`agent-metrics` metrics unavailable'
+end

@@ -15,6 +15,7 @@ label agent:in-progress   1d76db "Agent pipeline: developer agent working"
 label agent:qa            5319e7 "Agent pipeline: CI, code review and QA running"
 label agent:in-review     fbca04 "Agent pipeline: waiting for Matt's PR review"
 label agent:blocked       b60205 "Agent pipeline: needs Matt's answer"
+label agent:pipeline      bfd4f2 "Agent pipeline: improves the pipeline itself"
 label agent:paused        000000 "Agent pipeline kill switch: on the pinned issue, nothing new starts"
 
 existing="$(gh issue list --state open --search 'in:title "Agent pipeline"' --json number,title \

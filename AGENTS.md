@@ -100,6 +100,9 @@ Unattended agents build issues end to end (spec: #2065). Matt talks to the PM (`
 - **Design approval:** only `script/agents/design_approved N` decides it: a comment by `Yanchek99` starting with `approved`, posted after the latest `<!-- agent-design-post -->`.
 - **Pause:** add `agent:paused` to the pinned "Agent pipeline" issue. Running sessions finish, and nothing new starts.
 - **Logs:** `~/Library/Logs/wod-tracker-agents/pm.log`.
+- **Retrospectives:** every agent ends its final comment with an `<!-- agent-retro -->` block on how its stage went. The PM adds a measured `agent-metrics` line from `script/agents/run_metrics`.
+- **Weekly run:** on the first tick after Monday 06:00, the PM consolidates the week's feedback. It posts the summary on the pinned issue under `<!-- agent-retro-summary -->` and takes at most 3 actions.
+- **Self-improvement:** the PM may change only AGENTS.md, only through an `agent:pipeline` PR Matt reviews. Claude Code lets only a person approve writes to `.claude/agents/`, so agent definition changes, like script and permission changes, arrive as `agent:pipeline` issues with the exact proposed diff for Matt to apply.
 
 ## Agent Behavioral Guidelines
 

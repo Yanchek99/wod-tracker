@@ -3,7 +3,8 @@ require 'json'
 # Renders the runtime settings file for an unattended agent run from the
 # committed allowlist (script/agents/settings.json). Three roles:
 #   pm     - the PM tick: launches and lists background sessions, edits no files
-#   retro  - the PM's weekly retrospective: pm, plus edits to agent instructions only
+#   retro  - the PM's weekly retrospective: pm, plus edits to AGENTS.md only. Claude Code
+#            lets only a person approve writes to .claude/agents, so agent changes are proposed in issues.
 #   worker - developer and reviewer sessions, which may not run claude at all
 # Built in Ruby rather than sed so paths and slugs are never re-parsed.
 module AgentSettings
@@ -11,8 +12,7 @@ module AgentSettings
   PM_ONLY_ALLOW = ['Bash(claude --bg *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)',
                    'Bash(script/agents/run_metrics *)', 'Bash(script/agents/tick_totals *)'].freeze
   FILE_EDIT_ALLOW = %w[Edit Write].freeze
-  RETRO_ALLOW = ['Edit(.claude/agents/**)', 'Edit(AGENTS.md)'].freeze
-  RETRO_DENY = ['Edit(.claude/settings*)', 'Edit(.claude/hooks/**)', 'Edit(.claude/launch.json)'].freeze
+  RETRO_ALLOW = ['Edit(AGENTS.md)'].freeze
   PM_DENY = ['Bash(claude *bypassPermissions*)', 'Bash(claude *dangerously*)', 'Bash(claude *--permission-mode acceptEdits*)',
              'Bash(claude *--permission-mode auto*)', 'Bash(claude *--allowedTools*)', 'Bash(claude *--allowed-tools*)'].freeze
   WORKER_DENY = ['Bash(claude *)'].freeze
@@ -26,7 +26,7 @@ module AgentSettings
     permissions = settings['permissions']
     permissions['disableBypassPermissionsMode'] = 'disable'
     role == :worker ? apply_worker(permissions) : apply_pm(permissions, retro: role == :retro)
-    permissions['deny'] += protected_paths(File.expand_path('../../..', values.agents_bin), retro: role == :retro)
+    permissions['deny'] += protected_paths(File.expand_path('../../..', values.agents_bin))
     settings['env'] = env(values)
     settings
   end
@@ -34,23 +34,21 @@ module AgentSettings
   # Workers run in worktrees under the main checkout, so relative denies in
   # settings.json don't cover the main checkout's own pipeline files.
   # Edit rules cover every file-writing tool; Write(path) rules are never matched.
-  def self.protected_paths(repo, retro:)
-    dirs = retro ? %w[script/agents] : %w[script/agents .claude/agents]
-    dirs.map { |dir| "Edit(/#{repo}/#{dir}/**)" }
+  def self.protected_paths(repo)
+    %w[script/agents .claude/agents].map { |dir| "Edit(/#{repo}/#{dir}/**)" }
   end
 
   def self.apply_worker(permissions)
     permissions['deny'] += WORKER_DENY
   end
 
-  # The PM edits no files; its weekly retro may edit agent instructions only.
+  # The PM edits no files; its weekly retro may edit AGENTS.md only.
   def self.apply_pm(permissions, retro:)
     permissions['allow'] = (permissions['allow'] - FILE_EDIT_ALLOW) + PM_ONLY_ALLOW
     permissions['deny'] += PM_DENY
     return unless retro
 
     permissions['allow'] += RETRO_ALLOW
-    permissions['deny'] = (permissions['deny'] - ['Edit(.claude/**)']) + RETRO_DENY
   end
   private_class_method :protected_paths, :apply_worker, :apply_pm
 

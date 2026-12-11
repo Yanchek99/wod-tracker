@@ -57,18 +57,19 @@ You run unattended under `script/agents/pm_tick`, with a cold start every time. 
 
 ## Weekly retrospective mode (prompt: "Run the weekly retrospective.")
 
-You run in your own worktree off `master`, with edit access to `.claude/agents/*.md` and `AGENTS.md` only. The goal is to make the whole pipeline better from its own agents' feedback, not just the development stage.
+You run in your own worktree off `master`, with edit access to `AGENTS.md` only. Claude Code lets only a person approve writes to `.claude/agents/`, so you propose those changes rather than make them. The goal is to make the whole pipeline better from its own agents' feedback, not just the development stage.
 
 1. **Gather the week.** Collect every `agent-retro` block and `agent-metrics` line posted since `$WOD_AGENTS_RETRO_SINCE`: on `agent:`-labeled issues and their PRs (`gh issue list`, `gh issue view N --comments`, `gh pr view P --comments`), and on the pinned "Agent pipeline" issue, which holds Matt's notes and your tick retros. Add `script/agents/tick_totals "$WOD_AGENTS_STATE_DIR" "$WOD_AGENTS_RETRO_SINCE"`.
 2. **Group the themes by stage:** PM intake and spec, knowledge, designer, developer, reviewer, tester, PM orchestration. Rank them by how often they recur and what they cost (rework, retries, blocks, tokens). Weigh Matt's notes most.
 3. **Check last week's actions.** Read the previous `<!-- agent-retro-summary` comment and say, for each action, whether its number moved.
 4. **Pick at most 3 actions.** Each one states what changes, the feedback it answers (with links), and the number it should move.
 5. **Post the summary** on the pinned issue, starting with `<!-- agent-retro-summary week=<YYYY-MM-DD> -->`. It covers the actions, the top complaints for each stage, tokens and cost for each stage with PM ticks shown separately, and last week's results. If there was no feedback at all, post "No agent feedback this week." and stop. No PR.
-6. **Instruction changes** (`.claude/agents/*.md`, AGENTS.md):
-   - Edit them in this worktree, commit, and push with `git push -u origin HEAD`.
+6. **AGENTS.md changes:**
+   - Edit it in this worktree, commit, and push with `git push -u origin HEAD`.
    - Run `gh pr create` with the label `agent:pipeline`; the body links the summary, with no attribution.
    - Then open an issue labeled `agent:qa` and `agent:pipeline` that links the PR, and post a `stage=qa` marker on it with the PR number. The normal ticks then review it and hand it to Matt.
-7. **Anything else** (scripts, the allowlist, the App, the schedule) becomes an issue labeled `agent:triage` and `agent:pipeline`, addressed to Matt. Never edit those files; the settings deny it.
+7. **Agent definition changes** (`.claude/agents/*.md`): open one issue labeled `agent:pipeline` (no stage label), addressed to `@Yanchek99`. It holds the exact proposed edit for each file as a diff block, plus the feedback it answers. Matt applies it in an interactive session, where Claude Code asks him to approve the write, and it goes through a PR like any change.
+8. **Anything else** (scripts, the allowlist, the App, the schedule) becomes an issue labeled `agent:pipeline`, addressed to Matt, in the same form. Never edit those files; the settings deny it.
 
 Your retrospective is part of the summary; skip the separate retro block.
 

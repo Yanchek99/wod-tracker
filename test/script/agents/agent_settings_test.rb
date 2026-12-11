@@ -64,16 +64,17 @@ class AgentSettingsTest < ActiveSupport::TestCase
     assert_includes allow, 'Bash(script/agents/tick_totals *)'
   end
 
-  test 'the retro role can edit agent instructions only' do
+  # Claude Code lets only a person approve writes to .claude/agents, so the
+  # unattended retro edits AGENTS.md and proposes agent changes in an issue.
+  test 'the retro role can edit AGENTS.md only' do
     permissions = render(:retro)['permissions']
 
-    assert_includes permissions['allow'], 'Edit(.claude/agents/**)'
     assert_includes permissions['allow'], 'Edit(AGENTS.md)'
+    assert_not(permissions['allow'].any? { |rule| rule.start_with?('Edit(.claude') })
     assert_not_includes permissions['allow'], 'Edit'
-    assert_not_includes permissions['deny'], 'Edit(.claude/**)'
-    assert_includes permissions['deny'], 'Edit(.claude/settings*)'
+    assert_includes permissions['deny'], 'Edit(.claude/**)'
     assert_includes permissions['deny'], 'Edit(//repo/script/agents/**)'
-    assert_not_includes permissions['deny'], 'Edit(//repo/.claude/agents/**)'
+    assert_includes permissions['deny'], 'Edit(//repo/.claude/agents/**)'
     assert_includes permissions['allow'], 'Bash(claude --bg *)'
   end
 

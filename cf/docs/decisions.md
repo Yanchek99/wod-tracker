@@ -12,7 +12,7 @@ range of motion "as best they can". It weighs upper- vs lower-body, push vs
 pull, range of motion and plane of movement. The ranking follows that order:
 
 1. A shared primary function: the same region, push/pull and plane.
-2. A shared body region and push/pull (`Movement::FUNCTION_GROUPS`), with a
+2. A shared body region and push/pull (`EasierMovementOptions::FUNCTION_GROUPS`), with a
    different plane.
 3. Everything else.
 

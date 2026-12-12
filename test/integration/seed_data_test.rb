@@ -62,19 +62,19 @@ class SeedDataTest < ActiveSupport::TestCase
   # Runs only the movement definitions from db/seeds.rb, which are self-contained,
   # so the substitution seed can be loaded without the workout seeds.
   def load_seeded_movements
-    blocks = Rails.root.join('db/seeds.rb').read.scan(MOVEMENT_SEED_BLOCK)
+    source = Rails.root.join('db/seeds.rb').read
+    blocks = source.to_enum(:scan, MOVEMENT_SEED_BLOCK).map { Regexp.last_match }
 
     assert_equal seeded_movement_names.size, blocks.size, 'a movement seed is not in the standard block form'
-    # rubocop:disable Security/Eval
-    blocks.each { |block| eval(block, binding, 'db/seeds.rb') }
-    # rubocop:enable Security/Eval
+    blocks.each do |block|
+      line = source[0, block.begin(0)].count("\n") + 1
+      eval(block[0], binding, 'db/seeds.rb', line) # rubocop:disable Security/Eval
+    end
   end
 
   def load_seed_file(name)
     path = Rails.root.join('db/seeds', "#{name}.rb")
-    # rubocop:disable Security/Eval
-    eval(path.read, binding, path.to_s)
-    # rubocop:enable Security/Eval
+    eval(path.read, binding, path.to_s, 1) # rubocop:disable Security/Eval
   end
 
   def seeded_movement_names

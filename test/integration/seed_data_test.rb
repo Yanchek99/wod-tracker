@@ -3,6 +3,22 @@ require 'test_helper'
 class SeedDataTest < ActiveSupport::TestCase
   WORKOUT_SEED_FILES = %w[benchmark_workouts hero_workouts open_workouts cf_workouts].freeze
   MOVEMENT_SEED_BLOCK = /^\w+ = Movement\.find_or_initialize_by\(name: '[^']+'\)\.tap do \|movement\|\n.*?^end$/m
+  # The chains #1983 asks the seeds to cover, hardest first.
+  SUBSTITUTION_CHAINS = [
+    ['Butterfly Pull-up', 'Pull-up', 'Jumping Pull-up', 'Ring Row'],
+    ['Chest-to-bar Pull-up', 'Pull-up', 'Jumping Pull-up', 'Ring Row'],
+    ['Muscle-up', 'Chest-to-bar Pull-up'],
+    ['Muscle-up', 'Dip'],
+    ['Bar Muscle-up', 'Chest-to-bar Pull-up'],
+    ['Bar Muscle-up', 'Dip'],
+    ['Ring Muscle-up', 'Chest-to-bar Pull-up'],
+    ['Ring Muscle-up', 'Ring Dip'],
+    ['Handstand Push-up', 'Pike Push-up', 'Push-up'],
+    ['Toes to Bar', 'Knees-to-elbows', 'Hanging Knee Raise', 'Sit-up'],
+    ['Double-under', 'Single-under'],
+    ['Single-leg Squat (Pistol)', 'Box Pistol', 'Air Squat'],
+    ['Rope Climb', 'Pull-to-stand', 'Ring Row']
+  ].freeze
 
   test 'every seeded substitution names seeded movements and owns its pair once' do
     pairs = seed_source('movement_substitutions').scan(/\['([^']+)', '([^']+)', :(\w+)\]/)
@@ -35,6 +51,18 @@ class SeedDataTest < ActiveSupport::TestCase
 
     assert_operator pull_up_options.index('Jumping Pull-up'), :<, pull_up_options.index('Ring Row')
     assert_includes Movement.find_by!(name: 'Toes to Bar').easier_options.map(&:name), 'Knees-to-elbows'
+  end
+
+  test 'every step of each seeded substitution chain has an easier option' do
+    load_seeded_movements
+    MovementSubstitution.delete_all
+    load_seed_file('movement_substitutions')
+
+    missing = SUBSTITUTION_CHAINS.flat_map { |chain| chain.each_cons(2).to_a }.uniq.reject do |movement, easier|
+      Movement.find_by!(name: movement).easier_options.map(&:name).include?(easier)
+    end
+
+    assert_empty missing.map { |movement, easier| "#{movement} -> #{easier}" }
   end
 
   test 'every workout stimulus entry names a seeded workout with an ordered range' do

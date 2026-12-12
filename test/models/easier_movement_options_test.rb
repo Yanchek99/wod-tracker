@@ -72,6 +72,10 @@ class EasierMovementOptionsTest < ActiveSupport::TestCase
     assert_equal [push_press, push_up], thruster.easier_options
   end
 
+  test 'every movement function has a ranking group' do
+    assert_equal Movement::FUNCTIONS.keys.sort, EasierMovementOptions::FUNCTION_GROUPS.keys.sort
+  end
+
   test 'easier options expose equipment' do
     pull_up = movement('Kipping Pull-up', :intermediate, :vertical_pull)
     ring_row = movement('Ring Row', :basic, :horizontal_pull)

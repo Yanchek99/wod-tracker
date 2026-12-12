@@ -28,16 +28,22 @@ env_file="$HOME/.config/wod-tracker-agents/env"
 [[ -f "$env_file" ]] || { say "skip: $env_file missing (see AGENTS.md, Agent pipeline)"; exit 0; }
 set -a; source "$env_file"; set +a
 export AGENT_RUBY="${AGENT_RUBY:-$HOME/.rvm/rubies/ruby-4.0.9/bin/ruby}"
-agent_path="$repo/script/agents/bin:$(dirname "$AGENT_RUBY"):$HOME/.rvm/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+agent_path="$repo/script/agents/bin:$(dirname "$AGENT_RUBY"):$HOME/.rvm/bin:$HOME/.local/bin:$HOME/.local/share/fnm/aliases/default/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 export PATH="$agent_path" LANG=en_US.UTF-8
 export AGENTS_BIN="$repo/script/agents/bin" AGENT_PATH="$agent_path"
 export WOD_AGENTS_SETTINGS="$state/settings-pm.json" WOD_AGENTS_WORKER_SETTINGS="$state/settings-worker.json"
 export WOD_AGENTS_STATE_DIR="$state"
 retro_settings="$state/settings-retro.json"
-"$AGENT_RUBY" --disable-gems "$repo/script/agents/render_settings" pm "$WOD_AGENTS_SETTINGS" &&
-  "$AGENT_RUBY" --disable-gems "$repo/script/agents/render_settings" worker "$WOD_AGENTS_WORKER_SETTINGS" &&
-  "$AGENT_RUBY" --disable-gems "$repo/script/agents/render_settings" retro "$retro_settings" ||
-  { say "skip: could not render settings"; exit 0; }
+export WOD_AGENTS_DESIGNER_SETTINGS="$state/settings-designer.json" WOD_AGENTS_TESTER_SETTINGS="$state/settings-tester.json"
+export WOD_AGENTS_KNOWLEDGE_SETTINGS="$state/settings-knowledge.json"
+for role in pm worker retro designer tester knowledge; do
+  case "$role" in
+    pm) file="$WOD_AGENTS_SETTINGS" ;; worker) file="$WOD_AGENTS_WORKER_SETTINGS" ;; retro) file="$retro_settings" ;;
+    *) file="$state/settings-$role.json" ;;
+  esac
+  "$AGENT_RUBY" --disable-gems "$repo/script/agents/render_settings" "$role" "$file" ||
+    { say "skip: could not render $role settings"; exit 0; }
+done
 
 # 4. Kill switch: agent:paused on the pinned "Agent pipeline" issue.
 paused="$(gh issue list --state open --label agent:paused --search 'in:title "Agent pipeline"' --json title \

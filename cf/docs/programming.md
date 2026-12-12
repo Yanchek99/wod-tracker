@@ -197,6 +197,11 @@ For newer athletes the two factors to scale are intensity and volume (L1 guide):
   or distance.
 - Movement substitutions should preserve a similar movement function and range of
   motion. Substitute the movement only after adjusting load, distance, and reps.
+- A substitute does not automatically get more volume. The L2 says it is not
+  "standard" to raise the reps of a substituted, less challenging movement:
+  athletes doing single-unders for double-unders need not always do two or three
+  times the reps, and beginners often need reduced volume even with the
+  substitute (L2 guide, pp. 54–55).
 
 To scale a workout, review its intended stimulus — movement functions, loading,
 time frame, and volume (L2 guide) — and adhere to as many of those variables as

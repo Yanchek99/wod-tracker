@@ -4,6 +4,8 @@
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# launchd starts jobs in /, and gh finds the repository from the current folder.
+cd "$repo" || exit 1
 state="${WOD_AGENTS_STATE_DIR:-$HOME/.cache/wod-tracker-agents}"
 logdir="${WOD_AGENTS_LOG_DIR:-$HOME/Library/Logs/wod-tracker-agents}"
 mkdir -p "$state" "$logdir"
@@ -70,7 +72,7 @@ if [[ "$kind" == tick ]]; then
   if [[ "$board" == "0" ]]; then say "skip: nothing to do"; exit 0; fi
 fi
 
-cd "$repo" && git fetch -q origin master
+git fetch -q origin master
 # --setting-sources skips settings.local.json, so Matt's own allowed commands never widen the allowlist.
 common=(-p --agent pm --setting-sources user,project --permission-mode dontAsk --output-format json)
 if [[ "$kind" == retro ]]; then

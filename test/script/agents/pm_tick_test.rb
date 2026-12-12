@@ -3,7 +3,7 @@ require 'open3'
 require 'tmpdir'
 
 # Runs pm_tick against stub gh, git and claude commands in a throwaway HOME,
-# to check when it starts the PM's model call.
+# to check when it starts the PM's model call. Runs start from /, as launchd's do.
 class PmTickTest < ActiveSupport::TestCase
   PM_TICK = Rails.root.join('script/agents/pm_tick').to_s
 
@@ -47,6 +47,8 @@ class PmTickTest < ActiveSupport::TestCase
 
   def stub_commands
     stub('gh', <<~SH)
+      # Like the real gh: without --repo, it needs to run inside a git checkout.
+      [[ -e .git ]] || { echo 'not a git repository' >&2; exit 1; }
       case "$*" in
         *agent:paused*) echo 0 ;;
         *"issue list"*) echo "${STUB_BOARD_COUNT:-0}" ;;
@@ -72,7 +74,7 @@ class PmTickTest < ActiveSupport::TestCase
 
   def run_tick(board:)
     env = { 'HOME' => @home, 'AGENT_RUBY' => RbConfig.ruby, 'STUB_BOARD_COUNT' => board.to_s }
-    _out, err, status = Open3.capture3(env, PM_TICK)
+    _out, err, status = Open3.capture3(env, PM_TICK, chdir: '/')
 
     assert status.success?, err
   end

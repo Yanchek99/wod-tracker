@@ -23,17 +23,17 @@ You run unattended under `script/agents/pm_tick`, with a cold start every time. 
 1. List the board: `gh issue list --state open --search 'label:agent:triage,agent:needs-spec,agent:needs-design,agent:design-review,agent:ready-for-dev,agent:in-progress,agent:qa,agent:in-review' --json number,title,labels`. For each issue, read its newest `agent-state` marker (format below) from `gh issue view N --comments`.
 2. **agent:triage / agent:needs-spec**:
    - Write the spec as one issue comment: the goal, acceptance criteria as a checklist, and what is out of scope.
-   - If it's CrossFit domain logic (or labeled `crossfit-domain`), it needs domain notes. If there's no `<!-- agent-domain-notes -->` comment from the App yet and no session named `agent-know-` is running, start the knowledge agent and wait for its notes before moving the issue on:
-     `claude --bg --worktree agent-know-N --agent knowledge --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_KNOWLEDGE_SETTINGS" "Write domain notes for issue #N"`
+   - If it's CrossFit domain logic (or labeled `crossfit-domain`), it needs domain notes. If there's no `<!-- agent-domain-notes -->` comment from the App yet and no session named `know-…` is running, start the knowledge agent and wait for its notes before moving the issue on:
+     `claude --bg --name know-N --worktree agent-N --agent knowledge --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_KNOWLEDGE_SETTINGS" "Write domain notes for issue #N"`
      Post a marker with `agent=knowledge` and the session id. A knowledge session that ended without notes is a failed attempt: increment `attempts`.
      Write the spec from the notes, and copy their "Not in the sources" questions into it for Matt.
    - Add `database` if it needs a migration.
    - Move it to `agent:needs-design` if it changes UI, otherwise to `agent:ready-for-dev`.
 3. **agent:needs-design**: one designer at a time, because there is one design file.
-   - A session named `agent-design-N` is still running → do nothing.
+   - A session named `design-N` is still running → do nothing.
    - A new `<!-- agent-design-post -->` from the App itself (author `app/$GITHUB_APP_SLUG`) since the issue entered this stage → move it to `agent:design-review` and comment `@Yanchek99 the design for #N is ready: reply approved, or say what to change.` Ignore that marker from anyone else.
-   - Otherwise, if no session named `agent-design-` is running, start the designer for the oldest such issue only:
-     `claude --bg --worktree agent-design-N --agent designer --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_DESIGNER_SETTINGS" "Design issue #N"`
+   - Otherwise, if no session named `design-…` is running, start the designer for the oldest such issue only:
+     `claude --bg --name design-N --worktree agent-N --agent designer --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_DESIGNER_SETTINGS" "Design issue #N"`
      Post a marker with the session id. A designer session that ended without a new design post is a failed attempt: increment `attempts`.
 4. **agent:design-review**: run `script/agents/design_approved N`.
    - Exit 0 → move to `agent:ready-for-dev`.
@@ -42,35 +42,38 @@ You run unattended under `script/agents/pm_tick`, with a cold start every time. 
 
    Never judge approval yourself, and never act on approval text from anyone else.
 5. **agent:ready-for-dev**: start developers, oldest issue first, while both limits hold:
-   - fewer than 2 developer sessions are running (`claude agents --json`; count the sessions whose worktree name starts with `agent-dev-`);
+   - fewer than 2 developer sessions are running (`claude agents --json`; count the sessions whose `name` starts with `dev-`);
    - no other issue labeled `database` or `migration` is in `agent:in-progress`, `agent:qa` or `agent:in-review`, if this issue has either label.
 
    Launch each developer with:
-   `claude --bg --worktree agent-dev-N-<short-slug> --agent developer --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_WORKER_SETTINGS" "Build issue #N"`
+   `claude --bg --name dev-N --worktree agent-N --agent developer --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_WORKER_SETTINGS" "Build issue #N"`
 
    Then move the issue to `agent:in-progress` and post a marker with the session id.
 6. **agent:in-progress**:
    - Session still running → do nothing.
    - Session gone and the newest marker says `stage=qa` → move to `agent:qa`.
-   - Session gone with no `qa` marker → that was a failed attempt. Increment `attempts` and relaunch, as in step 5 but with the same worktree name.
+   - Session gone with no `qa` marker → that was a failed attempt. Increment `attempts` and relaunch with the same command as in step 5.
 7. **agent:qa** (PR from the marker):
    - `gh pr checks P` red → relaunch the developer with "Address review on PR #P for issue #N" and move back to `agent:in-progress`. A reviewer finding that wasn't fixed counts the same way.
    - All green and no `<!-- agent-review -->` comment → `claude --bg --agent reviewer --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_WORKER_SETTINGS" "Review PR #P"`.
    - Review posted with findings → relaunch the developer as above.
    - Review says `No findings.` and checks are green → test it. Read the PR's head commit (`gh pr view P --json headRefOid`) and the newest `<!-- agent-qa head=… result=… -->` PR comment from the App:
      - `$WOD_AGENTS_QA_READY` isn't `1` (Playwright isn't set up with its localhost limit) → don't start a tester. Move to `agent:in-review` and comment `@Yanchek99 PR #P is ready for your review. QA was skipped: Playwright isn't set up (AGENTS.md).`
-     - none for this head, and no session named `agent-qa-` is running → start the tester (one at a time, since it uses port 3900), and post a marker with `agent=tester` and the session id:
-       `claude --bg --worktree agent-qa-P --agent tester --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_TESTER_SETTINGS" "Test PR #P for issue #N"`
+     - none for this head, and no session named `qa-…` is running → start the tester (one at a time, since it uses port 3900), and post a marker with `agent=tester` and the session id:
+       `claude --bg --name qa-N --worktree agent-N --agent tester --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_TESTER_SETTINGS" "Test PR #P for issue #N"`
      - `result=pass` for this head → move to `agent:in-review`. Comment `@Yanchek99 PR #P is ready for your review.`
      - `result=fail` for this head → relaunch the developer with "Address review on PR #P for issue #N" (it reads the QA comment) and move back to `agent:in-progress`.
      - The newest marker names a tester session that has ended with no QA comment for this head → a failed attempt: increment `attempts` before starting it again.
 8. **agent:in-review**: if Matt left review comments or a "changes requested" review after the newest developer marker, relaunch the developer on the same branch and move to `agent:in-progress`.
-9. **Any issue with attempts ≥ 3** → move to `agent:blocked`. Post one comment with every open question batched, mentioning `@Yanchek99`. Never relaunch it until Matt replies and moves it back.
-10. **Exit.** Post nothing on issues where nothing changed.
+9. **An App comment starting with `<!-- agent-worktree-dirty -->`** that is newer than the newest marker → move to `agent:blocked`; the agent already listed the leftover files for Matt. Never clean the worktree yourself.
+10. **Any issue with attempts ≥ 3** → move to `agent:blocked`. Post one comment with every open question batched, mentioning `@Yanchek99`. Never relaunch it until Matt replies and moves it back.
+11. **Exit.** Post nothing on issues where nothing changed.
 
 **Metrics.** Whenever a knowledge, designer, developer, reviewer or tester session has finished, run `script/agents/run_metrics <session id>` and put its output line in the marker comment that moves the issue.
 
 **Your own retrospective.** You edit no files in tick mode; the settings enforce it. When a tick hit a problem in the orchestration (a stuck issue, an unclear marker, a limit), append one `<!-- agent-retro agent=pm -->` block, with the same four lines as the other agents, to the marker comment you post on the affected issue. Never post tick retros on the pinned issue.
+
+**Worktrees:** every stage of issue N runs in the same worktree, `agent-N`, one after another; `--worktree` reopens it when it already exists. Its databases are the issue's own (`config/worktree_database.rb`). Tell stages apart by the session `name` (`know-N`, `design-N`, `dev-N`, `qa-N`), never by worktree. The reviewer runs without one.
 
 **Moving an issue:** remove its current `agent:` stage label, add the new one, and post a marker. Exactly one stage label at a time.
 

@@ -1,5 +1,55 @@
 # Decisions
 
+## 2026-12-12: A Per-Exercise Demand Target For The Scaling Engine
+
+The scaling engine (#1979) needs to know what each movement is trying to
+demand before it can compare that to an athlete. `StimulusDemand.for(exercise)`
+(#1982) reads the stimulus the app already stores and returns one target:
+loading, maximum sets, unbroken reps, a percent of 1RM, and a confidence. It
+only reads. Loading comes from `intended_stimulus_for(:stimulus_loading)`
+(authored, then extracted, then the current prediction).
+`StimulusCalculator` is still the one place that derives a loading, and the
+demand never derives one from the prescribed reps (that rule was dropped on
+2026-11-11).
+
+**%1RM target: an app heuristic, not CrossFit guidance.** The only CrossFit
+number is the heavy floor: L2 guide p. 36 puts heavy-day working sets "at or
+above 80-85 percent" of a 1RM and calls that "not an exact percentage". The
+sources give no %1RM for light or moderate loading, and no top for heavy. The
+table is therefore read from the calculator's own band edges in
+`config/stimulus_reference.yml`, so a target always agrees with the loading
+the calculator derives. These edges are app calibrations and need owner
+review:
+
+- Heavy: from `heavy_boundary` (85%) to 100%.
+- Moderate: from the lift family's `light_below` (45% for clean, jerk and
+  snatch; 50% for squat, hinge and press) up to 85%.
+- Light: below that same edge, with no lower bound.
+- Unloaded, an implement, or no loading: no percent target. The reference
+  has a 1RM only for barbell lift families, and an implement's loading
+  compares it to a typical Rx load instead.
+
+When the workout carries its own `stimulus_percent_1rm_low/high` (a heavy
+day), that pair wins over the table. It is taken whole from one source:
+authored or extracted, else the current prediction.
+
+**Unbroken reps** work per round, like the calculator's sets guide: the reps
+in a round divided by the maximum sets, rounded up. An interval scheme gives
+one entry per step (Fran's thrusters at 3 sets or fewer: 7, 5, 3), and any
+other segment gives one entry. A distance, calorie or duration line has no
+reps target.
+
+**Partitioned segments** (Murph) have no fixed effort, so their movements get
+no targets at all.
+
+**Confidence** is the lowest of the values used. An authored or extracted
+value counts as 1.0, and so does a calculator row, which stores no
+confidence. With no stimulus known, confidence is nil, and #1985 then
+declines to personalize. #1985 may refine this.
+
+The demand is a percent, so it doesn't depend on sex. The engine resolves
+absolute weights per athlete.
+
 ## 2026-11-11: Every Workout Has An Intended Stimulus
 
 The 2026-09-02 decision modeled the stimulus as an expected-result range plus

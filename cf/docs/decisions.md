@@ -1,5 +1,38 @@
 # Decisions
 
+## 2026-12-12: Rank Easier Substitutes By Function Before Skill
+
+`Movement#easier_options` lists a movement's easier substitutes, closest
+first (#1983). The graph stores one directed row per movement pair, so the
+easier set unions rows where the movement's substitute is `easier` and rows
+where the movement is a `harder` substitute.
+
+The L1 guide (p. 79) says a substitute should keep the original's function and
+range of motion "as best they can". It weighs upper- vs lower-body, push vs
+pull, range of motion and plane of movement. The ranking follows that order:
+
+1. A shared primary function: the same region, push/pull and plane.
+2. A shared body region and push/pull (`EasierMovementOptions::FUNCTION_GROUPS`), with a
+   different plane.
+3. Everything else.
+
+Within a tier, a higher `skill_level` ranks closer, then name, for a
+deterministic order.
+
+Plane exception: substitution doesn't require a shared function. A ring row
+(`horizontal_pull`) stays a pull-up (`vertical_pull`) substitute in tier 2,
+because the guides pair them again and again: Cindy, Angie, Barbara, Chelsea
+and Fran scales (L1 pp. 80, 83-85), and the beginner Fran scale, where ring
+rows "lower the upper-body demand" while still building pulling strength
+(L1 p. 91). The ring row keeps the upper-body pull and changes only the plane.
+
+`skill_level` is the app's own coarse heuristic. No source ranks substitutes
+by skill, which is why it only breaks ties inside a function tier.
+
+Muscle-up rows are single movements (a pull, or a dip) and are partial
+matches. The guides always scale a muscle-up with a pull plus a push (L1
+p. 82, L2 p. 55). Multi-movement substitutes are out of scope.
+
 ## 2026-11-11: Every Workout Has An Intended Stimulus
 
 The 2026-09-02 decision modeled the stimulus as an expected-result range plus

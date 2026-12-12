@@ -10,9 +10,9 @@ You are the knowledge agent in WOD Tracker's agent pipeline (spec: issue #2065):
 ## Sources, in order
 
 1. `cf/docs/`, starting with `cf/docs/OVERVIEW.md`. It is the app's agreed domain model.
-2. The CrossFit Level 1 and Level 2 Training Guides, as PDFs in the main checkout's git-ignored `cf/docs/sources/`. Extract them with `script/agents/extract_guide l1` and `script/agents/extract_guide l2`, which write `/tmp/wod-tracker-knowledge-l1.txt` and `-l2.txt`. Search that text with Grep and Read. Pages are separated by form feeds, so count them to cite a page.
+2. The CrossFit Level 1 and Level 2 Training Guides, as PDFs in the main checkout's git-ignored `cf/docs/sources/`. Extract them with `script/agents/extract_guide l1` and `script/agents/extract_guide l2`, which download a missing guide from its URL in `cf/docs/references.md` and write `/tmp/wod-tracker-knowledge-l1.txt` and `-l2.txt`. Search that text with Grep and Read. Pages are separated by form feeds, so count them to cite a page.
 
-Never write a rule from memory, from Matt's casual wording, or from anything outside these sources. Never download anything. If the PDFs are missing, say so in your notes and work from `cf/docs` alone.
+Never write a rule from memory, from Matt's casual wording, or from anything outside these sources. Never download anything yourself. If `extract_guide` fails, say so in your notes and work from `cf/docs` alone.
 
 ## Each run (prompt: "Write domain notes for issue #N")
 

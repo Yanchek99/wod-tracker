@@ -58,10 +58,57 @@ class FileScriptsTest < ActiveSupport::TestCase
     ['../x', 'l3', ''].each { |arg| assert_not run_script('extract_guide', arg).last.success?, arg }
   end
 
+  test 'extract_guide downloads a missing guide from its fixed URL' do
+    output, status = run_guide('l1')
+
+    assert status.success?, output
+    assert_equal ['https://library.crossfit.com/free/pdf/CFJ_English_Level1_TrainingGuide.pdf'], stub_log('curl')
+    assert File.read(File.join(@dir, 'CFJ_English_Level1_TrainingGuide.pdf')).start_with?('%PDF-')
+    assert_equal 1, stub_log('pdftotext').size
+  end
+
+  test 'extract_guide uses a guide that is already saved' do
+    File.write(File.join(@dir, 'CFJ_English_L2_TrainingGuide.pdf'), '%PDF-1.7 saved')
+
+    assert run_guide('l2').last.success?
+    assert_empty stub_log('curl')
+  end
+
+  test 'extract_guide keeps nothing that is not a PDF' do
+    output, status = run_guide('l1', body: '<html>not found</html>')
+
+    assert_not status.success?, output
+    assert_empty Dir.glob(File.join(@dir, 'CFJ_*'))
+    assert_empty stub_log('pdftotext')
+  end
+
   private
 
-  def run_script(name, *)
-    env = { 'FIGCRAFT_DIR' => @fc, 'PLAYWRIGHT_OUT' => @shots, 'WOD_GUIDES_DIR' => @dir }
+  def run_script(name, *, env: {})
+    env = { 'FIGCRAFT_DIR' => @fc, 'PLAYWRIGHT_OUT' => @shots, 'WOD_GUIDES_DIR' => @dir }.merge(env)
     Open3.capture2e(env, File.join(AGENTS, name), *, chdir: @work)
+  end
+
+  # Stub curl and pdftotext record their calls; curl saves `body` as the download.
+  def run_guide(guide, body: '%PDF-1.7 guide')
+    stubs = File.join(@dir, 'stubs')
+    FileUtils.mkdir_p(stubs)
+    write_stub(stubs, 'curl', <<~SH)
+      while (( $# )); do case "$1" in -o) out="$2"; shift ;; https://*) url="$1" ;; esac; shift; done
+      echo "$url" >> "#{stubs}/curl.log"
+      printf '%s' "$STUB_BODY" > "$out"
+    SH
+    write_stub(stubs, 'pdftotext', %(echo "$@" >> "#{stubs}/pdftotext.log"))
+    run_script('extract_guide', guide, env: { 'PATH' => "#{stubs}:/usr/bin:/bin", 'STUB_BODY' => body })
+  end
+
+  def write_stub(dir, name, body)
+    File.write(File.join(dir, name), "#!/bin/bash\n#{body}")
+    File.chmod(0o755, File.join(dir, name))
+  end
+
+  def stub_log(name)
+    path = File.join(@dir, 'stubs', "#{name}.log")
+    File.exist?(path) ? File.readlines(path, chomp: true) : []
   end
 end

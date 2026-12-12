@@ -28,7 +28,7 @@ class FileScriptsTest < ActiveSupport::TestCase
 
   test 'backup_design refuses anything but an issue number' do
     ['12/../../x', '', 'abc', '12 13'].each do |arg|
-      assert_not run_script('backup_design', *arg.split(' ')).last.success?, arg
+      assert_not run_script('backup_design', *arg.split).last.success?, arg
     end
     assert_empty Dir.children(File.join(@fc, 'Archive'))
   end

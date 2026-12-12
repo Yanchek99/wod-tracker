@@ -42,7 +42,42 @@ class DesignApprovalTest < ActiveSupport::TestCase
     assert_not approved?([fake, comment('Yanchek99', 'approved', '2026-12-01T13:00:00Z')])
   end
 
+  test 'status is none without a design post' do
+    assert_equal :none, status([comment('Yanchek99', 'approved', '2026-12-01T11:00:00Z')])
+  end
+
+  test 'status is waiting until Matt comments after the post' do
+    assert_equal :waiting, status([design_post('2026-12-01T10:00:00Z')])
+  end
+
+  test 'status is feedback when Matt comments without approving' do
+    assert_equal :feedback, status([design_post('2026-12-01T10:00:00Z'), comment('Yanchek99', 'Make the button bigger', '2026-12-01T11:00:00Z')])
+  end
+
+  test 'approval then feedback is feedback' do
+    comments = [design_post('2026-12-01T10:00:00Z'), comment('Yanchek99', 'approved', '2026-12-01T11:00:00Z'),
+                comment('Yanchek99', 'Actually, use the secondary color', '2026-12-01T12:00:00Z')]
+
+    assert_equal :feedback, status(comments)
+    assert_not approved?(comments)
+  end
+
+  test 'feedback then approval is approved' do
+    comments = [design_post('2026-12-01T10:00:00Z'), comment('Yanchek99', 'Make it bigger', '2026-12-01T11:00:00Z'),
+                comment('Yanchek99', 'approved', '2026-12-01T12:00:00Z')]
+
+    assert_equal :approved, status(comments)
+  end
+
+  test 'other users comments never count as feedback' do
+    assert_equal :waiting, status([design_post('2026-12-01T10:00:00Z'), comment('someone', 'Looks wrong', '2026-12-01T11:00:00Z')])
+  end
+
   private
+
+  def status(comments)
+    DesignApproval.status(comments: comments, designer_login: APP)
+  end
 
   def approved?(comments)
     DesignApproval.approved?(comments: comments, designer_login: APP)

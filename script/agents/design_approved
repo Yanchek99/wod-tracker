@@ -1,6 +1,7 @@
 #!/usr/bin/env -S ruby --disable-gems
 # Usage: script/agents/design_approved ISSUE_NUMBER
-# Exits 0 when Matt approved the issue's latest design post, 1 otherwise.
+# Exits 0 when Matt approved the issue's latest design post, 2 when he asked for changes,
+# and 1 while there is no design post or no reply from him yet.
 require 'json'
 require 'open3'
 require_relative 'lib/design_approval'
@@ -11,5 +12,6 @@ out, status = Open3.capture2('gh', 'issue', 'view', issue, '--json', 'comments')
 abort "design_approved: gh issue view #{issue} failed" unless status.success?
 
 # launchd runs have no UTF-8 locale, so gh's output would read as US-ASCII.
-exit DesignApproval.approved?(comments: JSON.parse(out.force_encoding(Encoding::UTF_8)).fetch('comments'),
-                              designer_login: "app/#{slug}") ? 0 : 1
+status = DesignApproval.status(comments: JSON.parse(out.force_encoding(Encoding::UTF_8)).fetch('comments'),
+                               designer_login: "app/#{slug}")
+exit({ approved: 0, feedback: 2 }.fetch(status, 1))

@@ -2,15 +2,30 @@
 # Usage: script/agents/extract_guide l1|l2
 # Extracts a CrossFit Training Guide PDF from the main checkout's cf/docs/sources/
 # (git-ignored, so worktrees have none) to /tmp/wod-tracker-knowledge-<guide>.txt.
+# A missing guide is downloaded first, only from its URL in cf/docs/references.md.
 set -euo pipefail
 case "${1:-}:$#" in
   l1:1) pdf=CFJ_English_Level1_TrainingGuide.pdf ;;
   l2:1) pdf=CFJ_English_L2_TrainingGuide.pdf ;;
   *)    echo "usage: extract_guide l1|l2" >&2; exit 2 ;;
 esac
-main="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
-dir="${WOD_GUIDES_DIR:-$main/cf/docs/sources}"
-[[ -f "$dir/$pdf" ]] || { echo "extract_guide: $dir/$pdf is missing" >&2; exit 1; }
+if [[ -n "${WOD_GUIDES_DIR:-}" ]]; then
+  dir="$WOD_GUIDES_DIR"
+else
+  dir="$(git worktree list --porcelain | sed -n '1s/^worktree //p')/cf/docs/sources"
+fi
+
+if [[ ! -f "$dir/$pdf" ]]; then
+  mkdir -p "$dir"
+  tmp="$(mktemp "$dir/.$pdf.XXXXXX")"
+  trap 'rm -f "$tmp"' EXIT
+  curl -fsSL --max-time 300 -o "$tmp" "https://library.crossfit.com/free/pdf/$pdf" ||
+    { echo "extract_guide: could not download $pdf" >&2; exit 1; }
+  [[ "$(head -c 5 "$tmp")" == "%PDF-" ]] || { echo "extract_guide: the download of $pdf is not a PDF" >&2; exit 1; }
+  mv "$tmp" "$dir/$pdf"
+  echo "extract_guide: downloaded $dir/$pdf"
+fi
+
 out="/tmp/wod-tracker-knowledge-$1.txt"
 pdftotext -layout "$dir/$pdf" "$out"
 echo "extract_guide: $out (pages are separated by form feeds)"

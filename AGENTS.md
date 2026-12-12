@@ -106,7 +106,7 @@ Unattended agents build issues end to end (spec: #2065). Matt talks to the PM (`
   `claude mcp add playwright -s user -- ~/.local/share/fnm/aliases/default/bin/npx @playwright/mcp@latest --headless --isolated --allowed-origins http://localhost:3900 --output-dir /tmp/wod-tracker-playwright`
   Otherwise QA is skipped and the PR goes straight to review.
 - **File copies:** the designer, tester and knowledge agents copy and extract files only through `script/agents/backup_design`, `copy_screenshots` and `extract_guide`, which take fixed arguments.
-- **Domain sources:** the knowledge agent reads `cf/docs` first, then the CrossFit L1 and L2 Training Guide PDFs in `cf/docs/sources/` (git-ignored, saved there by Matt).
+- **Domain sources:** the knowledge agent reads `cf/docs` first, then the CrossFit L1 and L2 Training Guide PDFs in `cf/docs/sources/` (git-ignored). `extract_guide` downloads a missing guide from its URL in `cf/docs/references.md`, and checks that it's a PDF.
 - **Pause:** add `agent:paused` to the pinned "Agent pipeline" issue. Running sessions finish, and nothing new starts.
 - **Logs:** `~/Library/Logs/wod-tracker-agents/pm.log`.
 - **Retrospectives:** every agent ends its final comment with an `<!-- agent-retro -->` block on how its stage went. The PM adds a measured `agent-metrics` line from `script/agents/run_metrics`.

@@ -21,23 +21,39 @@ table is therefore read from the calculator's own band edges in
 the calculator derives. These edges are app calibrations and need owner
 review:
 
-- Heavy: from `heavy_boundary` (85%) to 100%.
+- Heavy: from `heavy_working_percent_low` (80%) to 100%. This is the same
+  floor `StimulusCalculator::HeavyDay` writes for a heavy day, so a target
+  has one heavy floor whether or not the workout has a pair.
 - Moderate: from the lift family's `light_below` (45% for clean, jerk and
-  snatch; 50% for squat, hinge and press) up to 85%.
+  snatch; 50% for squat, hinge and press) up to `heavy_boundary` (85%), the
+  edge the calculator uses to call a load heavy.
+- Heavy and moderate overlap at 80-85%. That's the L2's own "80-85 percent"
+  range: the target floor is its low end, and the classification edge is
+  its high end.
 - Light: below that same edge, with no lower bound.
 - Unloaded, an implement, or no loading: no percent target. The reference
   has a 1RM only for barbell lift families, and an implement's loading
   compares it to a typical Rx load instead.
 
+An exercise prescribed as a percent of its 1RM ("5 @ 75%", `load_percent`
+with `load_percent_of: one_rep_max`) takes that percent as both ends, ahead
+of everything else, since it is the most specific number the app stores. A
+percent of body weight is not a 1RM, so it falls through.
+
 When the workout carries its own `stimulus_percent_1rm_low/high` (a heavy
 day), that pair wins over the table. It is taken whole from one source:
-authored or extracted, else the current prediction.
+authored or extracted, else the current prediction. It applies only to a
+barbell lift that isn't unloaded, so the pull-ups or row on a heavy squat
+day get no percent.
 
 **Unbroken reps** work per round, like the calculator's sets guide: the reps
 in a round divided by the maximum sets, rounded up. An interval scheme gives
 one entry per step (Fran's thrusters at 3 sets or fewer: 7, 5, 3), and any
 other segment gives one entry. A distance, calorie or duration line has no
-reps target.
+reps target. Neither does a movement on an ascending ladder (the Open
+ladders): its reps grow every round until the clock stops, so there is no
+fixed list of rounds. A `ladder_exempt` movement in the same workout keeps
+its target.
 
 **Partitioned segments** (Murph) have no fixed effort, so their movements get
 no targets at all.

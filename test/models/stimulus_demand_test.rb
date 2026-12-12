@@ -64,7 +64,7 @@ class StimulusDemandTest < ActiveSupport::TestCase
   end
 
   test 'each loading band maps to its percent pair' do
-    { heavy: [85, 100], moderate: [50, 85], light: [nil, 50] }.each do |loading, pair|
+    { heavy: [80, 100], moderate: [50, 85], light: [nil, 50] }.each do |loading, pair|
       assert_equal pair, percent_for_loading(loading), loading.to_s
     end
   end
@@ -121,6 +121,46 @@ class StimulusDemandTest < ActiveSupport::TestCase
   end
 end
 
+# Which movements a percent applies to, and the exercise's own prescribed percent.
+class StimulusDemandPercentSourceTest < ActiveSupport::TestCase
+  include StimulusDemandTestHelpers
+
+  test "the workout's percent pair skips a movement with no 1RM" do
+    workout = build_workout('Heavy Day Demand', movements: [{ movement: movements(:back_squat), reps: 3 },
+                                                            { movement: movements(:pull_up), reps: 10 }])
+    workout.update!(stimulus_percent_1rm_low: 80, stimulus_percent_1rm_high: 80, stimulus_source: :authored)
+    squat, pull_up = workout.exercises
+
+    assert_equal [80, 80], demand_for(squat).target_percent_1rm
+    assert_nil demand_for(pull_up).target_percent_1rm
+  end
+
+  test "the workout's percent pair skips an unloaded barbell movement" do
+    exercise = squat_exercise
+    exercise.update!(stimulus_loading: :unloaded, stimulus_source: :authored)
+    exercise.segment.workout.update!(stimulus_percent_1rm_low: 80, stimulus_source: :authored)
+
+    assert_nil demand_for(exercise.reload).target_percent_1rm
+  end
+
+  test "the exercise's own percent of 1RM wins over the workout and the table" do
+    exercise = squat_exercise
+    exercise.update!(load_percent: 75, load_percent_of: :one_rep_max, stimulus_loading: :moderate,
+                     stimulus_source: :authored)
+    exercise.segment.workout.update!(stimulus_percent_1rm_low: 80, stimulus_source: :authored)
+
+    assert_equal [75, 75], demand_for(exercise.reload).target_percent_1rm
+  end
+
+  test 'a percent of body weight is not a percent of 1RM' do
+    exercise = squat_exercise
+    exercise.update!(load_percent: 50, load_percent_of: :body_weight, stimulus_loading: :moderate,
+                     stimulus_source: :authored)
+
+    assert_equal [50, 85], demand_for(exercise).target_percent_1rm
+  end
+end
+
 # Unbroken reps, partitioned segments, missing stimulus, and read-only behavior.
 class StimulusDemandRepsTest < ActiveSupport::TestCase
   include StimulusDemandTestHelpers
@@ -138,6 +178,19 @@ class StimulusDemandRepsTest < ActiveSupport::TestCase
     predict(exercise, stimulus_sets_max: 2)
 
     assert_equal [10], demand_for(exercise).target_unbroken_reps
+  end
+
+  test 'an ascending ladder has no fixed unbroken reps, but an exempt movement does' do
+    workout = build_workout('Ladder Demand', score_type: :rep,
+                                             movements: [{ movement: movements(:pull_up), reps: 3 },
+                                                         { movement: movements(:thruster), reps: 20, ladder_exempt: true }])
+    workout.update!(ladder_step: 3)
+    rider, exempt = workout.exercises
+    predict(rider, stimulus_sets_max: 1)
+    predict(exempt, stimulus_sets_max: 2)
+
+    assert_nil demand_for(rider).target_unbroken_reps
+    assert_equal [10], demand_for(exempt).target_unbroken_reps
   end
 
   test 'one set means the whole round unbroken' do

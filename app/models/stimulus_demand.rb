@@ -4,13 +4,14 @@
 # (IntendedStimulus). Loading is never derived here -- StimulusCalculator is the one place that
 # derives it. Reads only; nothing is written.
 #
-# target_percent_1rm: [low, high] whole percents of 1RM (either end may be nil). The workout's
-# own pair wins, taken whole; otherwise an app-heuristic table keyed on loading, read from the
-# calculator's band edges so it agrees with the derived loading. Only a barbell lift has a 1RM.
+# target_percent_1rm: [low, high] whole percents of 1RM (either end may be nil). An exercise
+# prescribed as a percent of 1RM gives that percent; otherwise, for a loaded barbell lift only
+# (only a barbell lift has a 1RM), the workout's own pair, taken whole, else an app-heuristic
+# table keyed on loading, read from the calculator's band edges.
 # target_unbroken_reps: reps in one unbroken set, one entry per round of an interval scheme
-# (21-15-9), else one entry, since every round is the same.
-# confidence: the lowest of the values used (an authored or extracted value, or a prediction
-# without a confidence of its own, counts as 1.0); nil when no stimulus is known.
+# (21-15-9), else one entry, since every round is the same; nil on an ascending ladder.
+# confidence: the lowest of the values used (an authored or extracted value, a prescribed
+# percent, or a prediction without a confidence of its own, counts as 1.0); nil when none is known.
 module StimulusDemand
   ExerciseDemand = Data.define(:loading, :max_sets, :target_unbroken_reps, :target_percent_1rm, :confidence)
 
@@ -27,13 +28,32 @@ module StimulusDemand
     return EMPTY if exercise.segment.partitioned?
 
     loading, sets = %i[stimulus_loading stimulus_sets_max].map { |field| known(exercise, field) }
-    workout_percent = workout_percent(exercise.segment.workout)
+    percent = percent_target(exercise, loading, reference)
     ExerciseDemand.new(
       loading: loading&.value, max_sets: sets&.value,
       target_unbroken_reps: unbroken_reps(exercise, sets&.value),
-      target_percent_1rm: workout_percent&.value || table_percent(exercise, loading, reference),
-      confidence: confidence([loading, sets, workout_percent])
+      target_percent_1rm: percent&.value, confidence: confidence([loading, sets, percent])
     )
+  end
+
+  # Most specific first: the exercise's own "@ 75% of 1RM", then the workout's pair, then the
+  # table. The workout's pair and the table apply only to a barbell lift that carries a load.
+  def percent_target(exercise, loading, reference)
+    if exercise.load_percent_of_one_rep_max? && exercise.load_percent
+      return IntendedStimulus::StimulusValue.new(value: [exercise.load_percent] * 2, source: nil, confidence: nil)
+    end
+    return unless loaded_barbell?(exercise, loading, reference)
+
+    workout_percent(exercise.segment.workout) || table_value(exercise, loading, reference)
+  end
+
+  def loaded_barbell?(exercise, loading, reference)
+    loading&.value != 'unloaded' && reference.profile(exercise.movement)&.basis == 'barbell'
+  end
+
+  def table_value(exercise, loading, reference)
+    pair = table_percent(exercise, loading, reference)
+    IntendedStimulus::StimulusValue.new(value: pair, source: nil, confidence: nil) if pair
   end
 
   # The resolved stimulus value, or nil when there is none (a prediction row can leave a field blank).
@@ -54,18 +74,18 @@ module StimulusDemand
     IntendedStimulus::StimulusValue.new(value: pair, source: prediction.source, confidence: prediction.confidence) if pair&.any?
   end
 
-  # Heavy from the heavy boundary to 100; moderate from the lift family's light edge to the heavy
-  # boundary; light below the light edge.
+  # Heavy from the heavy-day working floor (80, the one HeavyDay uses) to 100; moderate from the
+  # lift family's light edge to the heavy boundary (85); light below the light edge. Heavy and
+  # moderate overlap at 80-85, the L2's own "80-85 percent".
   def table_percent(exercise, stimulus, reference)
     loading = stimulus&.value
     return unless LOADED.include?(loading)
 
     profile = reference.profile(exercise.movement)
-    return unless profile&.basis == 'barbell'
-
-    heavy = percent(reference.constant(:heavy_boundary))
     edge = profile.light_below && percent(profile.light_below)
-    { 'heavy' => [heavy, 100], 'moderate' => [edge, heavy], 'light' => [nil, edge] }.fetch(loading)
+    { 'heavy' => [reference.constant(:heavy_working_percent_low), 100],
+      'moderate' => [edge, percent(reference.constant(:heavy_boundary))],
+      'light' => [nil, edge] }.fetch(loading)
   end
 
   def percent(ratio)
@@ -80,7 +100,10 @@ module StimulusDemand
     rounds.map { |reps| (reps.to_f / max_sets).ceil } if rounds.any? && rounds.all?(&:positive?)
   end
 
+  # An ascending ladder's reps grow every round until the clock stops, so it has no fixed list.
   def round_reps(exercise)
+    return [] if exercise.ladder_participant?
+
     segment = exercise.segment
     return segment.interval_scheme.split('-').map { |step| step.to_i * (exercise.reps || 1) } if segment.interval?
 

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Creates the agent pipeline's board labels and pinned "Agent pipeline" issue.
+# Idempotent: safe to run again. Run it through the App shim:
+#   PATH="$PWD/script/agents/bin:$PATH" script/agents/setup_board
+set -euo pipefail
+
+label() { gh label create "$1" --color "$2" --description "$3" --force >/dev/null; echo "label $1"; }
+
+label agent:triage        ededed "Agent pipeline: new request, PM writes the spec"
+label agent:needs-spec    c5def5 "Agent pipeline: PM writing the spec"
+label agent:needs-design  d4c5f9 "Agent pipeline: designer updating FigCraft"
+label agent:design-review fbca04 "Agent pipeline: waiting for Matt's design approval"
+label agent:ready-for-dev 0e8a16 "Agent pipeline: ready for a developer agent"
+label agent:in-progress   1d76db "Agent pipeline: developer agent working"
+label agent:qa            5319e7 "Agent pipeline: CI, code review and QA running"
+label agent:in-review     fbca04 "Agent pipeline: waiting for Matt's PR review"
+label agent:blocked       b60205 "Agent pipeline: needs Matt's answer"
+label agent:pipeline      bfd4f2 "Agent pipeline: improves the pipeline itself"
+label agent:paused        000000 "Agent pipeline kill switch: on the pinned issue, nothing new starts"
+
+existing="$(gh issue list --state open --search 'in:title "Agent pipeline"' --json number,title \
+  --jq '[.[] | select(.title == "Agent pipeline")][0].number // empty')"
+if [[ -z "$existing" ]]; then
+  existing="$(gh issue create --title "Agent pipeline" --body "Control issue for the agent pipeline (spec: #2065).
+
+Add the \`agent:paused\` label here to stop the PM from starting new work. Remove it to resume." | sed 's#.*/##')"
+  echo "created issue #$existing"
+fi
+gh issue pin "$existing" >/dev/null 2>&1 || true
+echo "pinned issue #$existing"

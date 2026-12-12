@@ -65,9 +65,11 @@ yarn-debug.log*
 !/app/assets/builds/.keep
 
 # AI
-/.claude
+/.claude/*
+!/.claude/agents/
 /.worktrees/
 /.superpowers/
 
 # Local reference docs
 /cf/docs/workout-plans/
+/cf/docs/sources/

@@ -1,0 +1,47 @@
+#!/bin/bash
+# Usage: script/agents/qa_server start|stop
+# Serves this worktree on http://localhost:3900 for the tester agent: its own
+# databases (config/worktree_database.rb), seeded, with JS and CSS built.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+port=3900
+pidfile=tmp/pids/server.pid
+
+case "${1:-}" in
+  start)
+    # A server left on the port by an earlier run would answer the health check
+    # below, and the tester would test old code.
+    if curl -s -o /dev/null "http://localhost:$port/"; then
+      echo "qa_server: port $port is already in use; stop that server first" >&2; exit 1
+    fi
+    rm -f "$pidfile"
+    yarn install --frozen-lockfile --silent
+    yarn build >/dev/null
+    yarn build:css >/dev/null
+    rvm 4.0.9@wod-tracker do bin/rails db:prepare
+    rvm 4.0.9@wod-tracker do bin/rails db:seed
+    # Not `rails server -d`: its daemon exits as soon as the calling shell does.
+    nohup rvm 4.0.9@wod-tracker do bin/rails server -p "$port" > log/qa_server.log 2>&1 &
+    disown
+    for _ in $(seq 1 120); do
+      if curl -s -o /dev/null "http://localhost:$port/"; then
+        if [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+          echo "qa_server: up on http://localhost:$port"; exit 0
+        fi
+        echo "qa_server: something else is answering on port $port" >&2; exit 1
+      fi
+      sleep 1
+    done
+    echo "qa_server: not answering on port $port after 120s; see log/qa_server.log" >&2; exit 1
+    ;;
+  stop)
+    if [[ -f "$pidfile" ]] && kill "$(cat "$pidfile")" 2>/dev/null; then
+      echo "qa_server: stopped"
+    else
+      echo "qa_server: not running"
+    fi
+    ;;
+  *)
+    echo "usage: script/agents/qa_server start|stop" >&2; exit 2
+    ;;
+esac

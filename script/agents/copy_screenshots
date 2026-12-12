@@ -1,0 +1,17 @@
+#!/bin/bash
+# Usage: script/agents/copy_screenshots design ISSUE | qa
+# Copies the PNGs from the designer's FigCraft exports for ISSUE, or from the
+# tester's Playwright output, into ./screenshots/. The only copy rule either agent has.
+set -euo pipefail
+case "${1:-}:$#" in
+  design:2) [[ "$2" =~ ^[0-9]+$ ]] || { echo "copy_screenshots: ISSUE must be a number" >&2; exit 2; }
+            src="${FIGCRAFT_DIR:-$HOME/Documents/ArtCraft/Agents/FigCraft}/exports/issue-$2" ;;
+  qa:1)     src="${PLAYWRIGHT_OUT:-/tmp/wod-tracker-playwright}" ;;
+  *)        echo "usage: copy_screenshots design ISSUE | qa" >&2; exit 2 ;;
+esac
+mkdir -p screenshots
+shopt -s nullglob
+files=("$src"/*.png)
+[[ ${#files[@]} -gt 0 ]] || { echo "copy_screenshots: no PNGs in $src" >&2; exit 1; }
+cp "${files[@]}" screenshots/
+echo "copy_screenshots: ${#files[@]} file(s) into screenshots/"

@@ -1,7 +1,8 @@
+<% require_relative 'worktree_database' %>
 development: &default
   adapter: postgresql
   host: localhost
-  database: wodtracker_development
+  database: <%= WorktreeDatabase.name('wodtracker_development', Rails.root.to_s) %>
   encoding: utf8
   min_messages: warning
   pool: <%= Integer(ENV.fetch("DB_POOL", 5)) %>
@@ -13,7 +14,7 @@ development: &default
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: wodtracker_test
+  database: <%= WorktreeDatabase.name('wodtracker_test', Rails.root.to_s) %>
 
 production: &deploy
   adapter: postgresql

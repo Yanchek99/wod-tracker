@@ -1,0 +1,11 @@
+#!/usr/bin/env -S ruby --disable-gems
+# Usage: script/agents/tick_totals STATE_DIR SINCE_ISO8601
+# Prints one `pm-ticks` line totalling the PM's own runs since a time.
+require_relative 'lib/tick_totals'
+
+state_dir, since = ARGV
+abort 'usage: script/agents/tick_totals STATE_DIR SINCE_ISO8601' unless state_dir && since
+path = File.join(state_dir, 'ticks.jsonl')
+lines = File.exist?(path) ? File.readlines(path, encoding: 'UTF-8') : []
+t = TickTotals.summarize(lines, since: Time.iso8601(since))
+puts "`pm-ticks` #{t[:ticks]} ticks · tokens #{t[:tokens_in]} in / #{t[:tokens_out]} out · $#{format('%.2f', t[:cost_usd])} · #{t[:duration_s] / 60}m"

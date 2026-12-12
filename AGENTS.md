@@ -88,6 +88,30 @@ CrossFit is the subject matter of this app. Before implementing domain logic, re
 - Verify changes with the most relevant commands available.
 - If verification is skipped or blocked, report exactly what was not run and why.
 
+## Agent Pipeline
+
+Unattended agents build issues end to end (spec: #2065). Matt talks to the PM (`claude --agent pm`), approves designs, and reviews and merges PRs.
+
+- **Board:** one stage label per issue: `agent:triage → needs-spec → needs-design → design-review → ready-for-dev → in-progress → qa → in-review`, plus `agent:blocked`. Only issues with an `agent:` label are in scope.
+- **Agents:** `.claude/agents/` holds `pm`, `knowledge` (on demand, for domain notes), `designer`, `developer`, `reviewer` and `tester`. Each runs with a settings role of its own: only the designer can use the `figcraft` MCP server and only the tester `playwright`.
+- **Worktrees:** an issue's stages run one after another, so they all share one worktree, `agent-N` (the reviewer needs none). Sessions are named `know-N`, `design-N`, `dev-N` or `qa-N`. Each agent starts with this check: run `git status --porcelain`, and if it lists anything, leave it alone, post `<!-- agent-worktree-dirty -->` and that list on the issue (written to `tmp/`, which git ignores), and exit. The PM then moves the issue to `agent:blocked`. Otherwise it checks out what it works from: the latest `master` (knowledge, which branches to `cf-docs/issue-N` only to add docs), `design/issue-N`, `dev/issue-N-<slug>`, or the PR's commit (tester).
+- **Databases:** worktree `agent-N` gets `wodtracker_development_N` and `wodtracker_test_N` (`config/worktree_database.rb`), so agents working on different issues at once never share data. Other checkouts keep `wodtracker_development` and `wodtracker_test`.
+- **Scheduling:** launchd runs `script/agents/pm_tick` every 30 minutes, with the allowlist in `script/agents/settings.json` (it never applies to interactive sessions).
+- **GitHub identity:** unattended runs act as a GitHub App through `script/agents/bin/gh`. Its settings live in `~/.config/wod-tracker-agents/env` (`GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_BOT_USER_ID`, `GITHUB_APP_PRIVATE_KEY_PATH`).
+- **Status:** every agent posts `<!-- agent-state stage=… agent=… session=… pr=… attempts=… at=… -->` as an issue comment. The newest marker wins.
+- **Design approval:** only `script/agents/design_approved N` decides it, from Matt's latest comment after the latest `<!-- agent-design-post -->`: starting with `approved` approves it (exit 0), anything else is feedback that sends it back to the designer (exit 2).
+- **Design file:** before each edit, the designer copies the FigCraft file to `Archive/wod-tracker-before-issue-N.figcraft` next to it. Design screenshots go on `design/issue-N` branches and QA screenshots on `qa/pr-P` branches; neither is ever merged.
+- **QA:** the tester serves the PR on `http://localhost:3900` with `script/agents/qa_server start|stop` and clicks through it with Playwright, in an isolated headless browser, signed in as an account it signs up. The PM starts it only when Playwright is registered like this:
+  `claude mcp add playwright -s user -- ~/.local/share/fnm/aliases/default/bin/npx @playwright/mcp@latest --headless --isolated --allowed-origins http://localhost:3900 --output-dir /tmp/wod-tracker-playwright`
+  Otherwise QA is skipped and the PR goes straight to review.
+- **File copies:** the designer, tester and knowledge agents copy and extract files only through `script/agents/backup_design`, `copy_screenshots` and `extract_guide`, which take fixed arguments.
+- **Domain sources:** the knowledge agent reads `cf/docs` first, then the CrossFit L1 and L2 Training Guide PDFs in `cf/docs/sources/` (git-ignored, saved there by Matt).
+- **Pause:** add `agent:paused` to the pinned "Agent pipeline" issue. Running sessions finish, and nothing new starts.
+- **Logs:** `~/Library/Logs/wod-tracker-agents/pm.log`.
+- **Retrospectives:** every agent ends its final comment with an `<!-- agent-retro -->` block on how its stage went. The PM adds a measured `agent-metrics` line from `script/agents/run_metrics`.
+- **Weekly run:** on the first tick after Monday 06:00, the PM consolidates the week's feedback. It posts the summary on the pinned issue under `<!-- agent-retro-summary -->` and takes at most 3 actions.
+- **Self-improvement:** the PM may change only AGENTS.md, only through an `agent:pipeline` PR Matt reviews. Claude Code lets only a person approve writes to `.claude/agents/`, so agent definition changes, like script and permission changes, arrive as `agent:pipeline` issues with the exact proposed diff for Matt to apply.
+
 ## Agent Behavioral Guidelines
 
 - State assumptions before implementing. If uncertain or multiple interpretations exist, ask rather than picking silently.

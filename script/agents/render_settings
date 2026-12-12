@@ -1,14 +1,15 @@
 #!/usr/bin/env -S ruby --disable-gems
-# Usage: script/agents/render_settings pm|retro|worker OUTPUT_PATH
+# Usage: script/agents/render_settings pm|retro|worker|designer|tester|knowledge OUTPUT_PATH
 # Reads AGENTS_BIN, AGENT_PATH, AGENT_RUBY, GITHUB_APP_SLUG and GITHUB_APP_BOT_USER_ID from the environment (set by pm_tick).
 require_relative 'lib/agent_settings'
 
 role, output = ARGV
-abort 'usage: script/agents/render_settings pm|retro|worker OUTPUT_PATH' unless role && output
+abort 'usage: script/agents/render_settings pm|retro|worker|designer|tester|knowledge OUTPUT_PATH' unless role && output
 
 template = JSON.parse(File.read(File.join(__dir__, 'settings.json')))
 values = AgentSettings::Values.new(agents_bin: ENV.fetch('AGENTS_BIN'), path: ENV.fetch('AGENT_PATH'), ruby: ENV.fetch('AGENT_RUBY'),
-                                   slug: ENV.fetch('GITHUB_APP_SLUG'), bot_user_id: ENV.fetch('GITHUB_APP_BOT_USER_ID'))
+                                   slug: ENV.fetch('GITHUB_APP_SLUG'), bot_user_id: ENV.fetch('GITHUB_APP_BOT_USER_ID'),
+                                   figcraft_dir: ENV.fetch('FIGCRAFT_DIR', File.expand_path('~/Documents/ArtCraft/Agents/FigCraft')))
 settings = AgentSettings.render(template:, role: role.to_sym, values:)
 File.write(output, JSON.pretty_generate(settings))
 File.chmod(0o600, output)

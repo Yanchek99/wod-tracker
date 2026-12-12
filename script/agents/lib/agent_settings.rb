@@ -6,9 +6,12 @@ require 'json'
 #   retro  - the PM's weekly retrospective: metrics and AGENTS.md edits, no session launches. Claude Code
 #            lets only a person approve writes to .claude/agents, so agent changes are proposed in issues.
 #   worker - developer and reviewer sessions, which may not run claude at all
+#   designer, tester, knowledge - worker plus each agent's own tools: only the
+#            designer gets FigCraft and only the tester gets Playwright
 # Built in Ruby rather than sed so paths and slugs are never re-parsed.
 module AgentSettings
-  ROLES = %i[pm retro worker].freeze
+  ROLES = %i[pm retro worker designer tester knowledge].freeze
+  WORKER_ROLES = %i[worker designer tester knowledge].freeze
   LAUNCH_ALLOW = ['Bash(claude --bg *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)'].freeze
   METRICS_ALLOW = ['Bash(script/agents/run_metrics *)', 'Bash(script/agents/tick_totals *)'].freeze
   FILE_EDIT_ALLOW = %w[Edit Write].freeze
@@ -17,18 +20,23 @@ module AgentSettings
              'Bash(claude *--permission-mode auto*)', 'Bash(claude *--allowedTools*)', 'Bash(claude *--allowed-tools*)'].freeze
   WORKER_DENY = ['Bash(claude *)'].freeze
   CREDENTIAL_KEY = 'credential.https://github.com.helper'.freeze
-  Values = Data.define(:agents_bin, :path, :ruby, :slug, :bot_user_id)
+  MCP_SERVERS = { designer: 'mcp__figcraft', tester: 'mcp__playwright' }.freeze
+  Values = Data.define(:agents_bin, :path, :ruby, :slug, :bot_user_id, :figcraft_dir)
 
   def self.render(template:, role:, values:)
     raise ArgumentError, "unknown role #{role}" unless ROLES.include?(role)
 
     settings = JSON.parse(template.to_json)
-    permissions = settings['permissions']
-    permissions['disableBypassPermissionsMode'] = 'disable'
-    role == :worker ? apply_worker(permissions) : apply_pm(permissions, retro: role == :retro)
-    permissions['deny'] += protected_paths(File.expand_path('../../..', values.agents_bin))
+    apply_role(settings['permissions'], role, values)
     settings['env'] = env(values)
     settings
+  end
+
+  def self.apply_role(permissions, role, values)
+    permissions['disableBypassPermissionsMode'] = 'disable'
+    WORKER_ROLES.include?(role) ? apply_worker(permissions, role, values) : apply_pm(permissions, retro: role == :retro)
+    permissions['deny'] += MCP_SERVERS.reject { |owner, _| owner == role }.values
+    permissions['deny'] += protected_paths(File.expand_path('../../..', values.agents_bin))
   end
 
   # Workers run in worktrees under the main checkout, so relative denies in
@@ -38,8 +46,23 @@ module AgentSettings
     %w[script/agents .claude/agents].map { |dir| "Edit(/#{repo}/#{dir}/**)" }
   end
 
-  def self.apply_worker(permissions)
+  def self.apply_worker(permissions, role, values)
     permissions['deny'] += WORKER_DENY
+    permissions['allow'] += role_allow(role, values)
+  end
+
+  def self.role_allow(role, values)
+    fc = values.figcraft_dir
+    case role
+    when :designer
+      ['mcp__figcraft', "Bash(cp #{fc}/wod-tracker-new-look.figcraft #{fc}/Archive/wod-tracker-before-issue-*)",
+       "Bash(cp #{fc}/exports/* *)", 'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']
+    when :tester
+      ['mcp__playwright', 'Bash(script/agents/qa_server *)', 'Bash(cp /tmp/wod-tracker-playwright/* *)',
+       'Bash(git switch -c qa/*)', 'Bash(git push -u origin qa/*)']
+    when :knowledge then ['Bash(pdftotext *)']
+    else []
+    end
   end
 
   # The PM edits no files; its weekly retro may edit AGENTS.md only.
@@ -54,7 +77,7 @@ module AgentSettings
       permissions['deny'] += PM_DENY
     end
   end
-  private_class_method :protected_paths, :apply_worker, :apply_pm
+  private_class_method :apply_role, :protected_paths, :apply_worker, :role_allow, :apply_pm
 
   # The empty first helper clears every inherited helper (Matt's own `gh`
   # login in ~/.gitconfig), so git can only authenticate as the App.

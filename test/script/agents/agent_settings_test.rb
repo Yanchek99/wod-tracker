@@ -5,7 +5,8 @@ class AgentSettingsTest < ActiveSupport::TestCase
   TEMPLATE = { 'permissions' => { 'allow' => ['Bash(git status*)', 'Read', 'Edit', 'Write'],
                                   'deny' => ['Bash(gh pr merge*)', 'Edit(.claude/**)'] } }.freeze
   VALUES = AgentSettings::Values.new(agents_bin: '/repo/script/agents/bin', path: '/repo/script/agents/bin:/usr/bin',
-                                     ruby: '/rubies/4.0.9/bin/ruby', slug: 'wod-agents', bot_user_id: '42')
+                                     ruby: '/rubies/4.0.9/bin/ruby', slug: 'wod-agents', bot_user_id: '42',
+                                     figcraft_dir: '/fc')
 
   test 'git uses only the shim for github credentials, clearing inherited helpers' do
     env = render(:worker)['env']

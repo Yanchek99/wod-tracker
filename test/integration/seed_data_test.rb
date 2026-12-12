@@ -25,7 +25,11 @@ class SeedDataTest < ActiveSupport::TestCase
     load_seed_file('movement_substitutions')
 
     assert_equal seeded_count, MovementSubstitution.count
-    assert(MovementSubstitution.all.all?(&:valid?))
+    invalid = MovementSubstitution.includes(:movement, :substitute_movement).reject(&:valid?).map do |row|
+      "#{row.movement.name} -> #{row.substitute_movement.name}: #{row.errors.full_messages.to_sentence}"
+    end
+
+    assert_empty invalid
 
     pull_up_options = Movement.find_by!(name: 'Pull-up').easier_options.map(&:name)
 

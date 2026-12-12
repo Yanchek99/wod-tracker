@@ -1,6 +1,6 @@
 #!/bin/bash
 # One scheduled PM run (spec #2065). launchd runs this every 30 minutes.
-# Cheap checks come first, with no LLM call: lock, backoff, kill switch.
+# Cheap checks come first, with no LLM call: lock, backoff, kill switch, empty board.
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -59,11 +59,21 @@ else
 fi
 
 # 5. The PM run: the weekly retrospective when it's due, otherwise a normal tick.
+if "$AGENT_RUBY" --disable-gems "$repo/script/agents/retro_due" "$state"; then kind=retro; else kind=tick; fi
+
+# A tick with no open issue on the board would only spend usage, so skip it.
+# The stages match the PM's board query (pm.md, tick mode, step 1).
+if [[ "$kind" == tick ]]; then
+  stages='label:agent:triage,agent:needs-spec,agent:needs-design,agent:design-review,agent:ready-for-dev,agent:in-progress,agent:qa,agent:in-review'
+  board="$(gh issue list --state open --search "$stages" --limit 1 --json number --jq length 2>>"$log")" ||
+    { say "skip: gh failed"; exit 0; }
+  if [[ "$board" == "0" ]]; then say "skip: nothing to do"; exit 0; fi
+fi
+
 cd "$repo" && git fetch -q origin master
 # --setting-sources skips settings.local.json, so Matt's own allowed commands never widen the allowlist.
 common=(-p --agent pm --setting-sources user,project --permission-mode dontAsk --output-format json)
-if "$AGENT_RUBY" --disable-gems "$repo/script/agents/retro_due" "$state"; then
-  kind=retro
+if [[ "$kind" == retro ]]; then
   if [[ -f "$state/last-retro" ]]; then since="$(cat "$state/last-retro")"; else since="$(date -u -v-7d +%FT%TZ)"; fi
   export WOD_AGENTS_RETRO_SINCE="$since"
   # Stamp the attempt first: a failed retro waits a day instead of re-running every tick.
@@ -72,7 +82,6 @@ if "$AGENT_RUBY" --disable-gems "$repo/script/agents/retro_due" "$state"; then
   # name per attempt avoids colliding with a failed attempt's locked worktree.
   args=("${common[@]}" --worktree "retro-$(date +%Y%m%d-%H%M)" --settings "$retro_settings" --max-budget-usd 5 "Run the weekly retrospective.")
 else
-  kind=tick
   args=("${common[@]}" --settings "$WOD_AGENTS_SETTINGS" --max-budget-usd 3 "Run one tick.")
 fi
 say "$kind start"

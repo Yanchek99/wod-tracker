@@ -27,9 +27,15 @@ class AgentSettingsTest < ActiveSupport::TestCase
     pm = render(:pm)['permissions']
     worker = render(:worker)['permissions']
 
-    assert_includes pm['allow'], 'Bash(claude --bg *)'
-    assert_not(worker['allow'].any? { |rule| rule.start_with?('Bash(claude') })
+    assert_includes pm['allow'], 'Bash(script/agents/launch *)'
+    assert_not(worker['allow'].any? { |rule| rule.start_with?('Bash(claude', 'Bash(script/agents/launch') })
     assert_includes worker['deny'], 'Bash(claude *)'
+    assert_includes worker['deny'], 'Bash(script/agents/launch *)'
+  end
+
+  test 'the pm launches agents only through the launch script' do
+    assert_not_includes render(:pm)['permissions']['allow'], 'Bash(claude --bg *)'
+    assert_includes render(:retro)['permissions']['deny'], 'Bash(script/agents/launch *)'
   end
 
   test 'bypass permissions mode is disabled for every role' do

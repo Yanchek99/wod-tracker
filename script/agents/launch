@@ -1,0 +1,41 @@
+#!/bin/bash
+# Starts one pipeline agent as a background session, for the PM.
+# Usage: script/agents/launch knowledge|designer|developer ISSUE
+#        script/agents/launch developer|tester|reviewer ISSUE PR
+# Claude Code refuses commands that expand the pipeline's own variables, so the
+# PM can't pass the settings paths itself; this script reads them from the
+# environment pm_tick sets. Exits 3 when Playwright isn't ready for the tester.
+set -euo pipefail
+
+usage() { echo "usage: script/agents/launch knowledge|designer|developer ISSUE [PR] | tester|reviewer ISSUE PR" >&2; exit 2; }
+
+(( $# == 2 || $# == 3 )) || usage
+role="$1" issue="$2" pr="${3:-}"
+[[ "$issue" =~ ^[0-9]+$ ]] || usage
+[[ -z "$pr" || "$pr" =~ ^[0-9]+$ ]] || usage
+
+worktree=(--worktree "agent-$issue")
+case "$role" in
+  knowledge)
+    [[ -z "$pr" ]] || usage
+    name="know-$issue" settings="$WOD_AGENTS_KNOWLEDGE_SETTINGS" prompt="Write domain notes for issue #$issue" ;;
+  designer)
+    [[ -z "$pr" ]] || usage
+    name="design-$issue" settings="$WOD_AGENTS_DESIGNER_SETTINGS" prompt="Design issue #$issue" ;;
+  developer)
+    name="dev-$issue" settings="$WOD_AGENTS_WORKER_SETTINGS"
+    if [[ -n "$pr" ]]; then prompt="Address review on PR #$pr for issue #$issue"; else prompt="Build issue #$issue"; fi ;;
+  tester)
+    [[ -n "$pr" ]] || usage
+    [[ "${WOD_AGENTS_QA_READY:-0}" == 1 ]] || { echo "launch: Playwright isn't set up for QA (AGENTS.md)" >&2; exit 3; }
+    name="qa-$issue" settings="$WOD_AGENTS_TESTER_SETTINGS" prompt="Test PR #$pr for issue #$issue" ;;
+  reviewer)
+    [[ -n "$pr" ]] || usage
+    name="review-$issue" settings="$WOD_AGENTS_WORKER_SETTINGS" prompt="Review PR #$pr"
+    worktree=() ;;
+  *) usage ;;
+esac
+
+# ${a[@]+...} keeps an empty array from tripping set -u in macOS's bash 3.2.
+exec claude --bg --name "$name" ${worktree[@]+"${worktree[@]}"} --agent "$role" --setting-sources user,project \
+  --permission-mode dontAsk --settings "$settings" "$prompt"

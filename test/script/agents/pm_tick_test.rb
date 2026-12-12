@@ -34,13 +34,15 @@ class PmTickTest < ActiveSupport::TestCase
     retro_done
     run_tick(board: 1)
 
-    assert_equal ['Run one tick.'], claude_runs
+    assert_equal ["Run one tick. The App's slug is bot."], claude_runs
   end
 
-  test 'the weekly retrospective runs even on an empty board' do
+  test 'the weekly retrospective runs even on an empty board, with its values in the prompt' do
+    File.write(File.join(@state, 'last-retro'), '2026-01-05T06:00:00Z')
     run_tick(board: 0)
 
-    assert_equal ['Run the weekly retrospective.'], claude_runs
+    assert_equal ["Run the weekly retrospective. The App's slug is bot. Count feedback posted since " \
+                  "2026-01-05T06:00:00Z. The tick totals are in #{@state}."], claude_runs
   end
 
   private

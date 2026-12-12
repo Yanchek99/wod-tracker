@@ -1,5 +1,30 @@
 # Decisions
 
+## 2026-12-12: Monostructural Swap Conversions Are A Code Lookup, Not Substitution Columns
+
+A lateral cardio swap (Run → Row, Ski Erg, Bike Erg or Air Bike) only keeps the
+stimulus if the distance or calories are converted (#2021). The conversions live
+in a small code lookup, `MonostructuralConversion`, documented in
+`load-and-distance-equivalence.md` under its own substitution-equivalence
+section. `movement_substitutions` gets no ratio columns, so it stays about which
+movements are similar, and most of its rows (non-monostructural) would never use
+those columns.
+
+- **Inverse is derived.** Each pair is stored once as Run → machine. Machine →
+  Run divides by the same ratio, or reads the calorie bands backwards. This
+  matches the one-row-per-pair rule on `movement_substitutions`.
+- **Distance bands for calories.** Erg calories per 100 m run fall from about
+  8–10 (male) at short distances to 8 from 5 km up, and the Air Bike drifts to
+  about 75% of erg calories. One scalar ratio doesn't fit, so calories come from
+  a lookup keyed by run distance, using the next band up. Distance → distance
+  stays one ratio per machine, as published.
+- **Source.** The ratios come from published scaling charts outside the CrossFit
+  L1/L2 guides (the issue body and Matt's 2026-11-16 comment on #2021). They are
+  marked as a non-CrossFit source. The 1,600 m Air Bike row (90/150) is flagged
+  as suspect and kept as published.
+- **Out of scope.** The Concept2 watts/calorie formula, double-under → machine
+  conversions, and how the scaling engine applies a conversion.
+
 ## 2026-11-11: Every Workout Has An Intended Stimulus
 
 The 2026-09-02 decision modeled the stimulus as an expected-result range plus

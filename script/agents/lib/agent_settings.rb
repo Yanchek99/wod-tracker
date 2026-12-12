@@ -12,13 +12,13 @@ require 'json'
 module AgentSettings
   ROLES = %i[pm retro worker designer tester knowledge].freeze
   WORKER_ROLES = %i[worker designer tester knowledge].freeze
-  LAUNCH_ALLOW = ['Bash(claude --bg *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)'].freeze
+  LAUNCH_ALLOW = ['Bash(script/agents/launch *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)'].freeze
   METRICS_ALLOW = ['Bash(script/agents/run_metrics *)', 'Bash(script/agents/tick_totals *)'].freeze
   FILE_EDIT_ALLOW = %w[Edit Write].freeze
   RETRO_ALLOW = ['Edit(AGENTS.md)'].freeze
   PM_DENY = ['Bash(claude *bypassPermissions*)', 'Bash(claude *dangerously*)', 'Bash(claude *--permission-mode acceptEdits*)',
              'Bash(claude *--permission-mode auto*)', 'Bash(claude *--allowedTools*)', 'Bash(claude *--allowed-tools*)'].freeze
-  WORKER_DENY = ['Bash(claude *)'].freeze
+  WORKER_DENY = ['Bash(claude *)', 'Bash(script/agents/launch *)'].freeze
   CREDENTIAL_KEY = 'credential.https://github.com.helper'.freeze
   MCP_SERVERS = { designer: 'mcp__figcraft', tester: 'mcp__playwright' }.freeze
   Values = Data.define(:agents_bin, :path, :ruby, :slug, :bot_user_id)

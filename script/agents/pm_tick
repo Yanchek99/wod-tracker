@@ -50,6 +50,14 @@ paused="$(gh issue list --state open --label agent:paused --search 'in:title "Ag
   --jq '[.[] | select(.title == "Agent pipeline")] | length' 2>>"$log")" || { say "skip: gh failed"; exit 0; }
 if [[ "$paused" != "0" ]]; then say "skip: paused"; exit 0; fi
 
+# The PM starts the tester only when Playwright is registered with the
+# localhost-only browser limit the tester's instructions rely on.
+if claude mcp get playwright 2>/dev/null | grep -q -- '--allowed-origins http://localhost:3900'; then
+  export WOD_AGENTS_QA_READY=1
+else
+  export WOD_AGENTS_QA_READY=0
+fi
+
 # 5. The PM run: the weekly retrospective when it's due, otherwise a normal tick.
 cd "$repo" && git fetch -q origin master
 # --setting-sources skips settings.local.json, so Matt's own allowed commands never widen the allowlist.

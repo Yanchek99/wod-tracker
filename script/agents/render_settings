@@ -8,8 +8,7 @@ abort 'usage: script/agents/render_settings pm|retro|worker|designer|tester|know
 
 template = JSON.parse(File.read(File.join(__dir__, 'settings.json')))
 values = AgentSettings::Values.new(agents_bin: ENV.fetch('AGENTS_BIN'), path: ENV.fetch('AGENT_PATH'), ruby: ENV.fetch('AGENT_RUBY'),
-                                   slug: ENV.fetch('GITHUB_APP_SLUG'), bot_user_id: ENV.fetch('GITHUB_APP_BOT_USER_ID'),
-                                   figcraft_dir: ENV.fetch('FIGCRAFT_DIR', File.expand_path('~/Documents/ArtCraft/Agents/FigCraft')))
+                                   slug: ENV.fetch('GITHUB_APP_SLUG'), bot_user_id: ENV.fetch('GITHUB_APP_BOT_USER_ID'))
 settings = AgentSettings.render(template:, role: role.to_sym, values:)
 File.write(output, JSON.pretty_generate(settings))
 File.chmod(0o600, output)

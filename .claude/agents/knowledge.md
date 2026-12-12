@@ -10,8 +10,7 @@ You are the knowledge agent in WOD Tracker's agent pipeline (spec: issue #2065):
 ## Sources, in order
 
 1. `cf/docs/`, starting with `cf/docs/OVERVIEW.md`. It is the app's agreed domain model.
-2. The CrossFit Level 1 and Level 2 Training Guides, as PDFs in the **main checkout**: they are git-ignored, so your worktree has none. The main checkout is the first path `git worktree list` prints; the PDFs are in its `cf/docs/sources/`.
-   Extract each with `pdftotext -layout <pdf> /tmp/wod-tracker-knowledge-<l1|l2>.txt`, then search that text with Grep and Read. Pages are separated by form feeds, so count them to cite a page.
+2. The CrossFit Level 1 and Level 2 Training Guides, as PDFs in the main checkout's git-ignored `cf/docs/sources/`. Extract them with `script/agents/extract_guide l1` and `script/agents/extract_guide l2`, which write `/tmp/wod-tracker-knowledge-l1.txt` and `-l2.txt`. Search that text with Grep and Read. Pages are separated by form feeds, so count them to cite a page.
 
 Never write a rule from memory, from Matt's casual wording, or from anything outside these sources. Never download anything. If the PDFs are missing, say so in your notes and work from `cf/docs` alone.
 
@@ -19,7 +18,7 @@ Never write a rule from memory, from Matt's casual wording, or from anything out
 
 1. Read the issue and its spec: `gh issue view N --comments`. List the domain questions the work depends on: terms, scoring, movement standards, scaling, units, programming rules.
 2. Answer each one from the sources above.
-3. Post one issue comment with `gh issue comment N --body-file <file>`:
+3. Write the comment to `tmp/domain-notes.md` with the Write tool, then post it with `gh issue comment N --body-file tmp/domain-notes.md`:
 
    ```
    <!-- agent-domain-notes -->

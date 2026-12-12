@@ -25,6 +25,7 @@ You run unattended under `script/agents/pm_tick`, with a cold start every time. 
    - Write the spec as one issue comment: the goal, acceptance criteria as a checklist, and what is out of scope.
    - If it's CrossFit domain logic (or labeled `crossfit-domain`), it needs domain notes. If there's no `<!-- agent-domain-notes -->` comment from the App yet and no session named `agent-know-` is running, start the knowledge agent and wait for its notes before moving the issue on:
      `claude --bg --worktree agent-know-N --agent knowledge --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_KNOWLEDGE_SETTINGS" "Write domain notes for issue #N"`
+     Post a marker with `agent=knowledge` and the session id. A knowledge session that ended without notes is a failed attempt: increment `attempts`.
      Write the spec from the notes, and copy their "Not in the sources" questions into it for Matt.
    - Add `database` if it needs a migration.
    - Move it to `agent:needs-design` if it changes UI, otherwise to `agent:ready-for-dev`.
@@ -57,11 +58,12 @@ You run unattended under `script/agents/pm_tick`, with a cold start every time. 
    - All green and no `<!-- agent-review -->` comment → `claude --bg --agent reviewer --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_WORKER_SETTINGS" "Review PR #P"`.
    - Review posted with findings → relaunch the developer as above.
    - Review says `No findings.` and checks are green → test it. Read the PR's head commit (`gh pr view P --json headRefOid`) and the newest `<!-- agent-qa head=… result=… -->` PR comment from the App:
-     - none for this head, and no session named `agent-qa-` is running → start the tester (one at a time, since it uses port 3900):
+     - `$WOD_AGENTS_QA_READY` isn't `1` (Playwright isn't set up with its localhost limit) → don't start a tester. Move to `agent:in-review` and comment `@Yanchek99 PR #P is ready for your review. QA was skipped: Playwright isn't set up (AGENTS.md).`
+     - none for this head, and no session named `agent-qa-` is running → start the tester (one at a time, since it uses port 3900), and post a marker with `agent=tester` and the session id:
        `claude --bg --worktree agent-qa-P --agent tester --setting-sources user,project --permission-mode dontAsk --settings "$WOD_AGENTS_TESTER_SETTINGS" "Test PR #P for issue #N"`
      - `result=pass` for this head → move to `agent:in-review`. Comment `@Yanchek99 PR #P is ready for your review.`
      - `result=fail` for this head → relaunch the developer with "Address review on PR #P for issue #N" (it reads the QA comment) and move back to `agent:in-progress`.
-     - A tester session that ended without a QA comment for this head is a failed attempt: increment `attempts`.
+     - The newest marker names a tester session that has ended with no QA comment for this head → a failed attempt: increment `attempts` before starting it again.
 8. **agent:in-review**: if Matt left review comments or a "changes requested" review after the newest developer marker, relaunch the developer on the same branch and move to `agent:in-progress`.
 9. **Any issue with attempts ≥ 3** → move to `agent:blocked`. Post one comment with every open question batched, mentioning `@Yanchek99`. Never relaunch it until Matt replies and moves it back.
 10. **Exit.** Post nothing on issues where nothing changed.

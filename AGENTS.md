@@ -100,7 +100,10 @@ Unattended agents build issues end to end (spec: #2065). Matt talks to the PM (`
 - **Status:** every agent posts `<!-- agent-state stage=… agent=… session=… pr=… attempts=… at=… -->` as an issue comment. The newest marker wins.
 - **Design approval:** only `script/agents/design_approved N` decides it, from Matt's latest comment after the latest `<!-- agent-design-post -->`: starting with `approved` approves it (exit 0), anything else is feedback that sends it back to the designer (exit 2).
 - **Design file:** before each edit, the designer copies the FigCraft file to `Archive/wod-tracker-before-issue-N.figcraft` next to it. Design screenshots go on `design/issue-N` branches and QA screenshots on `qa/pr-P` branches; neither is ever merged.
-- **QA:** the tester serves the PR on `http://localhost:3900` with `script/agents/qa_server start|stop` and clicks through it with Playwright, in an isolated headless browser that may only open that address.
+- **QA:** the tester serves the PR on `http://localhost:3900` with `script/agents/qa_server start|stop` and clicks through it with Playwright, in an isolated headless browser, signed in as an account it signs up. The PM starts it only when Playwright is registered like this:
+  `claude mcp add playwright -s user -- ~/.local/share/fnm/aliases/default/bin/npx @playwright/mcp@latest --headless --isolated --allowed-origins http://localhost:3900 --output-dir /tmp/wod-tracker-playwright`
+  Otherwise QA is skipped and the PR goes straight to review.
+- **File copies:** the designer, tester and knowledge agents copy and extract files only through `script/agents/backup_design`, `copy_screenshots` and `extract_guide`, which take fixed arguments.
 - **Domain sources:** the knowledge agent reads `cf/docs` first, then the CrossFit L1 and L2 Training Guide PDFs in `cf/docs/sources/` (git-ignored, saved there by Matt).
 - **Pause:** add `agent:paused` to the pinned "Agent pipeline" issue. Running sessions finish, and nothing new starts.
 - **Logs:** `~/Library/Logs/wod-tracker-agents/pm.log`.

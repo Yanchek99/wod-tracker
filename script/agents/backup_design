@@ -1,0 +1,13 @@
+#!/bin/bash
+# Usage: script/agents/backup_design ISSUE
+# Copies the FigCraft design file to Archive/wod-tracker-before-issue-ISSUE.figcraft
+# (then -2, -3… on later runs), never overwriting a backup. The designer's only copy rule.
+set -euo pipefail
+issue="${1:-}"
+[[ $# -eq 1 && "$issue" =~ ^[0-9]+$ ]] || { echo "usage: backup_design ISSUE" >&2; exit 2; }
+fc="${FIGCRAFT_DIR:-$HOME/Documents/ArtCraft/Agents/FigCraft}"
+dest="$fc/Archive/wod-tracker-before-issue-$issue.figcraft"
+n=2
+while [[ -e "$dest" ]]; do dest="$fc/Archive/wod-tracker-before-issue-$issue-$n.figcraft"; n=$((n + 1)); done
+cp -n "$fc/wod-tracker-new-look.figcraft" "$dest"
+echo "backup_design: $dest"

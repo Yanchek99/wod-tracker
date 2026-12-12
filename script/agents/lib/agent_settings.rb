@@ -21,7 +21,7 @@ module AgentSettings
   WORKER_DENY = ['Bash(claude *)'].freeze
   CREDENTIAL_KEY = 'credential.https://github.com.helper'.freeze
   MCP_SERVERS = { designer: 'mcp__figcraft', tester: 'mcp__playwright' }.freeze
-  Values = Data.define(:agents_bin, :path, :ruby, :slug, :bot_user_id, :figcraft_dir)
+  Values = Data.define(:agents_bin, :path, :ruby, :slug, :bot_user_id)
 
   def self.render(template:, role:, values:)
     raise ArgumentError, "unknown role #{role}" unless ROLES.include?(role)
@@ -34,7 +34,7 @@ module AgentSettings
 
   def self.apply_role(permissions, role, values)
     permissions['disableBypassPermissionsMode'] = 'disable'
-    WORKER_ROLES.include?(role) ? apply_worker(permissions, role, values) : apply_pm(permissions, retro: role == :retro)
+    WORKER_ROLES.include?(role) ? apply_worker(permissions, role) : apply_pm(permissions, retro: role == :retro)
     permissions['deny'] += MCP_SERVERS.reject { |owner, _| owner == role }.values
     permissions['deny'] += protected_paths(File.expand_path('../../..', values.agents_bin))
   end
@@ -46,21 +46,22 @@ module AgentSettings
     %w[script/agents .claude/agents].map { |dir| "Edit(/#{repo}/#{dir}/**)" }
   end
 
-  def self.apply_worker(permissions, role, values)
+  def self.apply_worker(permissions, role)
     permissions['deny'] += WORKER_DENY
-    permissions['allow'] += role_allow(role, values)
+    permissions['allow'] += role_allow(role)
   end
 
-  def self.role_allow(role, values)
-    fc = values.figcraft_dir
+  # Copies and PDF extraction go through fixed-argument scripts: a `cp *` or
+  # `pdftotext *` prefix rule would also allow extra paths and `..`.
+  def self.role_allow(role)
     case role
     when :designer
-      ['mcp__figcraft', "Bash(cp #{fc}/wod-tracker-new-look.figcraft #{fc}/Archive/wod-tracker-before-issue-*)",
-       "Bash(cp #{fc}/exports/* *)", 'Bash(mkdir -p screenshots)', 'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']
+      ['mcp__figcraft', 'Bash(script/agents/backup_design *)', 'Bash(script/agents/copy_screenshots design *)',
+       'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']
     when :tester
-      ['mcp__playwright', 'Bash(script/agents/qa_server *)', 'Bash(cp /tmp/wod-tracker-playwright/* *)', 'Bash(mkdir -p screenshots)',
+      ['mcp__playwright', 'Bash(script/agents/qa_server *)', 'Bash(script/agents/copy_screenshots qa)',
        'Bash(git switch -c qa/*)', 'Bash(git push -u origin qa/*)']
-    when :knowledge then ['Bash(pdftotext *)']
+    when :knowledge then ['Bash(script/agents/extract_guide *)']
     else []
     end
   end

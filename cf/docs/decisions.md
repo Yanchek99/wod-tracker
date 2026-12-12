@@ -13,11 +13,19 @@ pull, range of motion and plane of movement. The ranking follows that order:
 
 1. A shared primary function: the same region, push/pull and plane.
 2. A shared body region and push/pull (`EasierMovementOptions::FUNCTION_GROUPS`), with a
-   different plane.
-3. Everything else.
+   different plane. Trunk flexion and trunk extension are opposite directions,
+   so they don't count as a shared group.
+3. A function shared in any role, such as a muscle-up's secondary
+   `vertical_push` and a dip's primary one. `cf/docs/movement-standards.md`
+   uses secondary functions to tell closer substitutes apart.
+4. Everything else.
 
 Within a tier, a higher `skill_level` ranks closer, then name, for a
 deterministic order.
+
+The issue body (#1983) asked for `skill_level` first. The spec on #1983 took
+function and plane first, from the sources, and left that order open for Matt
+to change.
 
 Plane exception: substitution doesn't require a shared function. A ring row
 (`horizontal_pull`) stays a pull-up (`vertical_pull`) substitute in tier 2,
@@ -30,7 +38,7 @@ rows "lower the upper-body demand" while still building pulling strength
 by skill, which is why it only breaks ties inside a function tier.
 
 Muscle-up rows are single movements (a pull, or a dip) and are partial
-matches. The guides always scale a muscle-up with a pull plus a push (L1
+matches. The pull rows rank in tier 1 or 2 and the dip rows in tier 3. The guides always scale a muscle-up with a pull plus a push (L1
 p. 82, L2 p. 55). Multi-movement substitutes are out of scope.
 
 ## 2026-11-11: Every Workout Has An Intended Stimulus

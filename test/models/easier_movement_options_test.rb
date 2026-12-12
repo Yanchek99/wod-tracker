@@ -23,6 +23,27 @@ class EasierMovementOptionsTest < ActiveSupport::TestCase
     assert_equal [chest_to_bar, ring_row, push_up], muscle_up.easier_options
   end
 
+  test 'easier options rank a shared secondary function after same push/pull and before unrelated' do
+    muscle_up = movement('Muscle-up', :advanced, :vertical_pull)
+    muscle_up.update!(function_roles: { primary: [:vertical_pull], secondary: [:vertical_push] })
+    dip = movement('Dip', :basic, :vertical_push)
+    ring_row = movement('Ring Row', :basic, :horizontal_pull)
+    squat = movement('Air Squat', :intermediate, :squat)
+    [squat, dip, ring_row].each { |option| substitute(muscle_up, option, :easier) }
+
+    assert_equal [ring_row, dip, squat], muscle_up.reload.easier_options
+  end
+
+  test 'easier options keep opposite trunk functions apart' do
+    hollow_rock = movement('Hollow Rock', :intermediate, :trunk_flexion)
+    back_extension = movement('Back Extension', :intermediate, :trunk_extension)
+    kettlebell_swing = movement('Kettlebell Swing', :basic, :hinge)
+    kettlebell_swing.update!(function_roles: { primary: [:hinge], secondary: [:trunk_flexion] })
+    [back_extension, kettlebell_swing].each { |option| substitute(hollow_rock, option, :easier) }
+
+    assert_equal [kettlebell_swing, back_extension], hollow_rock.easier_options
+  end
+
   test 'easier options break ties by skill level descending then name' do
     pull_up = movement('Kipping Pull-up', :advanced, :vertical_pull)
     beta = movement('Beta', :basic, :vertical_pull)

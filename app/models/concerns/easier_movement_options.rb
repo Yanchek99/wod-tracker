@@ -22,9 +22,7 @@ module EasierMovementOptions
     substitute_ids = movement_substitutions.direction_easier.select(:substitute_movement_id)
     substituted_for_ids = inverse_movement_substitutions.direction_harder.select(:movement_id)
     options = self.class.where(id: substitute_ids).or(self.class.where(id: substituted_for_ids)).includes(:movement_function_roles)
-    options.sort_by do |option|
-      [substitution_closeness(option), -self.class::SKILL_LEVELS.fetch(option.skill_level&.to_sym, -1), option.name]
-    end
+    options.sort_by { |option| substitution_rank(option) }
   end
 
   protected
@@ -34,6 +32,10 @@ module EasierMovementOptions
   end
 
   private
+
+  def substitution_rank(option)
+    [substitution_closeness(option), -self.class::SKILL_LEVELS.fetch(option.skill_level&.to_sym, -1), option.name]
+  end
 
   def substitution_closeness(option)
     functions = primary_functions

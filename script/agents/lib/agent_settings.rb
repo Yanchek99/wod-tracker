@@ -56,9 +56,9 @@ module AgentSettings
     case role
     when :designer
       ['mcp__figcraft', "Bash(cp #{fc}/wod-tracker-new-look.figcraft #{fc}/Archive/wod-tracker-before-issue-*)",
-       "Bash(cp #{fc}/exports/* *)", 'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']
+       "Bash(cp #{fc}/exports/* *)", 'Bash(mkdir -p screenshots)', 'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']
     when :tester
-      ['mcp__playwright', 'Bash(script/agents/qa_server *)', 'Bash(cp /tmp/wod-tracker-playwright/* *)',
+      ['mcp__playwright', 'Bash(script/agents/qa_server *)', 'Bash(cp /tmp/wod-tracker-playwright/* *)', 'Bash(mkdir -p screenshots)',
        'Bash(git switch -c qa/*)', 'Bash(git push -u origin qa/*)']
     when :knowledge then ['Bash(pdftotext *)']
     else []

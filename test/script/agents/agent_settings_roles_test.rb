@@ -26,6 +26,12 @@ class AgentSettingsRolesTest < ActiveSupport::TestCase
     assert_includes allow, 'Bash(git push -u origin qa/*)'
   end
 
+  test 'the designer and tester can create the screenshots folder' do
+    %i[designer tester].each do |role|
+      assert_includes render(role)['permissions']['allow'], 'Bash(mkdir -p screenshots)', role
+    end
+  end
+
   test 'the knowledge agent can run pdftotext' do
     assert_includes render(:knowledge)['permissions']['allow'], 'Bash(pdftotext *)'
   end

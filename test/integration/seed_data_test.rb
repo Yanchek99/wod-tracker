@@ -7,6 +7,7 @@ class SeedDataTest < ActiveSupport::TestCase
   SUBSTITUTION_CHAINS = [
     ['Butterfly Pull-up', 'Pull-up', 'Jumping Pull-up', 'Ring Row'],
     ['Chest-to-bar Pull-up', 'Pull-up', 'Jumping Pull-up', 'Ring Row'],
+    ['Pull-up', 'Banded Pull-up', 'Ring Row'],
     ['Muscle-up', 'Chest-to-bar Pull-up'],
     ['Muscle-up', 'Dip'],
     ['Bar Muscle-up', 'Chest-to-bar Pull-up'],

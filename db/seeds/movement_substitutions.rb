@@ -12,6 +12,7 @@
   ['Back Squat', 'Dumbbell Goblet Squat', :easier],
   ['Back Squat', 'Front Squat', :harder],
   ['Back Squat', 'Kettlebell Goblet Squat', :easier],
+  ['Banded Pull-up', 'Ring Row', :easier],
   ['Bar Muscle-up', 'Chest-to-bar Pull-up', :easier],
   ['Bar Muscle-up', 'Dip', :easier],
   ['Bar Muscle-up', 'Jumping Chest-to-bar Pull-up', :easier],

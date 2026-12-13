@@ -1,4 +1,5 @@
 require 'json'
+require 'shellwords'
 
 # Renders the runtime settings file for an unattended agent run from the
 # committed allowlist (script/agents/settings.json). Three roles:
@@ -20,6 +21,7 @@ module AgentSettings
              'Bash(claude *--permission-mode auto*)', 'Bash(claude *--allowedTools*)', 'Bash(claude *--allowed-tools*)'].freeze
   WORKER_DENY = ['Bash(claude *)', 'Bash(script/agents/launch *)'].freeze
   CREDENTIAL_KEY = 'credential.https://github.com.helper'.freeze
+  GEMSET = 'wod-tracker'.freeze
   MCP_SERVERS = { designer: 'mcp__figcraft', tester: 'mcp__playwright' }.freeze
   Values = Data.define(:agents_bin, :path, :ruby, :slug, :bot_user_id)
 
@@ -29,6 +31,7 @@ module AgentSettings
     settings = JSON.parse(template.to_json)
     apply_role(settings['permissions'], role, values)
     settings['env'] = env(values)
+    settings['hooks'] = hooks(values)
     settings
   end
 
@@ -94,4 +97,19 @@ module AgentSettings
     }
   end
   private_class_method :env
+
+  # Agent shells load Matt's login profile, where rvm puts its default Ruby first.
+  # Claude Code sources CLAUDE_ENV_FILE before every Bash command, after the profile,
+  # so this puts the agent Ruby and the app's gemset back in front.
+  def self.hooks(values)
+    ruby_dir = File.dirname(values.ruby)
+    gems = File.join(File.dirname(ruby_dir, 3), 'gems', File.basename(File.dirname(ruby_dir)))
+    gemset = "#{gems}@#{GEMSET}"
+    global = "#{gems}@global"
+    line = "export PATH=#{Shellwords.escape("#{gemset}/bin:#{global}/bin:#{ruby_dir}")}:\"$PATH\" " \
+           "GEM_HOME=#{Shellwords.escape(gemset)} GEM_PATH=#{Shellwords.escape("#{gemset}:#{global}")}"
+    command = "printf '%s\\n' #{Shellwords.escape(line)} >> \"$CLAUDE_ENV_FILE\""
+    { 'SessionStart' => [{ 'hooks' => [{ 'type' => 'command', 'command' => command }] }] }
+  end
+  private_class_method :hooks
 end

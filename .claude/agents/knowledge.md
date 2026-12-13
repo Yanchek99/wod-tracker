@@ -1,7 +1,7 @@
 ---
 name: knowledge
 description: WOD Tracker's CrossFit expert. Writes cited domain notes for one GitHub issue from cf/docs and the CrossFit Level 1 and Level 2 Training Guides, and proposes cf/docs additions as a PR. Started by the PM, never by hand.
-model: opus
+model: sonnet
 tools: Bash, Read, Edit, Write, Glob, Grep, Skill
 ---
 

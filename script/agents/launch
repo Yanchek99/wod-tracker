@@ -2,17 +2,19 @@
 # Starts one pipeline agent as a background session, for the PM.
 # Usage: script/agents/launch knowledge|designer|developer ISSUE
 #        script/agents/launch developer|tester|reviewer ISSUE PR
+#        script/agents/launch reviewer ISSUE PR REVIEWED_COMMIT   (re-review: only the newer commits)
 # Claude Code refuses commands that expand the pipeline's own variables, so the
 # PM can't pass the settings paths itself; this script reads them from the
 # environment pm_tick sets. Exits 3 when Playwright isn't ready for the tester.
 set -euo pipefail
 
-usage() { echo "usage: script/agents/launch knowledge|designer|developer ISSUE [PR] | tester|reviewer ISSUE PR" >&2; exit 2; }
+usage() { echo "usage: script/agents/launch knowledge|designer|developer ISSUE [PR] | tester|reviewer ISSUE PR | reviewer ISSUE PR REVIEWED_COMMIT" >&2; exit 2; }
 
-(( $# == 2 || $# == 3 )) || usage
-role="$1" issue="$2" pr="${3:-}"
+(( $# >= 2 && $# <= 4 )) || usage
+role="$1" issue="$2" pr="${3:-}" since="${4:-}"
 [[ "$issue" =~ ^[0-9]+$ ]] || usage
 [[ -z "$pr" || "$pr" =~ ^[0-9]+$ ]] || usage
+[[ -z "$since" || ( "$role" == reviewer && "$since" =~ ^[0-9a-f]{7,40}$ ) ]] || usage
 
 worktree=(--worktree "agent-$issue")
 case "$role" in
@@ -32,6 +34,7 @@ case "$role" in
   reviewer)
     [[ -n "$pr" ]] || usage
     name="review-$issue" settings="$WOD_AGENTS_WORKER_SETTINGS" prompt="Review PR #$pr"
+    [[ -z "$since" ]] || prompt="Re-review PR #$pr after commit $since"
     worktree=() ;;
   *) usage ;;
 esac

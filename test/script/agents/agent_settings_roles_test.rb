@@ -22,7 +22,7 @@ class AgentSettingsRolesTest < ActiveSupport::TestCase
     assert_includes allow, 'mcp__playwright'
     assert_includes allow, 'Bash(script/agents/qa_server *)'
     assert_includes allow, 'Bash(script/agents/copy_screenshots qa)'
-    assert_includes allow, 'Bash(git push -u origin qa/*)'
+    assert_includes allow, 'Bash(script/agents/clear_qa_output)'
   end
 
   test 'the knowledge agent can extract the guides' do

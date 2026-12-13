@@ -54,6 +54,23 @@ class FileScriptsTest < ActiveSupport::TestCase
     end
   end
 
+  test 'clear_qa_output empties the tester output and nothing else' do
+    File.write(File.join(@shots, '1-phone.png'), 'png')
+    FileUtils.mkdir_p(File.join(@shots, 'traces'))
+    File.write(File.join(@shots, 'traces/page.yml'), 'yml')
+    File.write(File.join(@work, 'keep.png'), 'png')
+
+    assert run_script('clear_qa_output').last.success?
+    assert_empty Dir.children(@shots)
+    assert_path_exists File.join(@work, 'keep.png')
+  end
+
+  test 'clear_qa_output takes no arguments and succeeds when there is no output yet' do
+    assert_not run_script('clear_qa_output', '/').last.success?
+    FileUtils.rm_rf(@shots)
+    assert run_script('clear_qa_output').last.success?
+  end
+
   test 'extract_guide refuses anything but l1 or l2' do
     ['../x', 'l3', ''].each { |arg| assert_not run_script('extract_guide', arg).last.success?, arg }
   end

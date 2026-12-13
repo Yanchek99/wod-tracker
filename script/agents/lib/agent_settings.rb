@@ -63,7 +63,7 @@ module AgentSettings
        'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']
     when :tester
       ['mcp__playwright', 'Bash(script/agents/qa_server *)', 'Bash(script/agents/copy_screenshots qa)',
-       'Bash(git switch -c qa/*)', 'Bash(git push -u origin qa/*)']
+       'Bash(script/agents/clear_qa_output)']
     when :knowledge then ['Bash(script/agents/extract_guide *)']
     else []
     end

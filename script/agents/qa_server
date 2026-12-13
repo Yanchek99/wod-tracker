@@ -1,7 +1,8 @@
 #!/bin/bash
 # Usage: script/agents/qa_server start|stop
 # Serves this worktree on http://localhost:3900 for the tester agent: its own
-# databases (config/worktree_database.rb), seeded, with JS and CSS built.
+# databases (config/worktree_database.rb), seeded, with JS and CSS built. It runs
+# on the Ruby the agent shell already has: `rvm … do` fails in agent shells.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 port=3900
@@ -18,10 +19,10 @@ case "${1:-}" in
     yarn install --frozen-lockfile --silent
     yarn build >/dev/null
     yarn build:css >/dev/null
-    rvm 4.0.9@wod-tracker do bin/rails db:prepare
-    rvm 4.0.9@wod-tracker do bin/rails db:seed
+    bin/rails db:prepare
+    bin/rails db:seed
     # Not `rails server -d`: its daemon exits as soon as the calling shell does.
-    nohup rvm 4.0.9@wod-tracker do bin/rails server -p "$port" > log/qa_server.log 2>&1 &
+    nohup bin/rails server -p "$port" > log/qa_server.log 2>&1 &
     disown
     for _ in $(seq 1 120); do
       if curl -s -o /dev/null "http://localhost:$port/"; then

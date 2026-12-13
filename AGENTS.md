@@ -21,6 +21,8 @@ Local shells may default to another Ruby. When running Ruby, Rails, Bundler, or 
 
 - `rvm 4.0.9@wod-tracker do bundle exec rails test`
 
+Pipeline agents are the exception: their shells already run Ruby 4.0.9 and the gemset (Agent Pipeline, **Ruby**), and `rvm … do` fails there, so they run `bin/rails` and `bundle exec` directly.
+
 - Install Ruby gems: `bundle install`
 - Install JavaScript packages: `yarn install`
 - Set up a new database: `bin/rails db:setup`

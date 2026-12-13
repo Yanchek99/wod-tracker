@@ -23,6 +23,19 @@ class AgentSettingsTest < ActiveSupport::TestCase
     assert_equal '42+wod-agents[bot]@users.noreply.github.com', env['GIT_COMMITTER_EMAIL']
   end
 
+  test "every role's shells use the agent ruby and its gemset, ahead of the login profile's" do
+    AgentSettings::ROLES.each do |role|
+      hook = render(role).dig('hooks', 'SessionStart', 0, 'hooks', 0)
+      env_file = Tempfile.new('claude-env')
+      system({ 'CLAUDE_ENV_FILE' => env_file.path }, '/bin/sh', '-c', hook['command'], exception: true)
+      shell = %(PATH=/rvm/default/bin; . "#{env_file.path}"; echo "$PATH|$GEM_HOME|$GEM_PATH")
+
+      assert_equal '/gems/4.0.9@wod-tracker/bin:/gems/4.0.9@global/bin:/rubies/4.0.9/bin:/rvm/default/bin|' \
+                   '/gems/4.0.9@wod-tracker|/gems/4.0.9@wod-tracker:/gems/4.0.9@global',
+                   IO.popen(['/bin/sh', '-c', shell], &:read).chomp, role
+    end
+  end
+
   test 'only the pm may launch or list claude sessions' do
     pm = render(:pm)['permissions']
     worker = render(:worker)['permissions']

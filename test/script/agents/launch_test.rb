@@ -49,9 +49,17 @@ class LaunchTest < ActiveSupport::TestCase
     assert_not_includes args, '--worktree'
   end
 
+  test 'a re-review covers only the commits after the last reviewed one' do
+    args = launch('reviewer', '12', '34', 'a1b2c3d')
+
+    assert_equal 'Re-review PR #34 after commit a1b2c3d', args.last
+    assert_not_includes args, '--worktree'
+  end
+
   test 'anything else is refused' do
     [%w[pm 12], %w[knowledge abc], %w[knowledge 12/../x], %w[knowledge 12 34], %w[tester 12],
-     %w[reviewer 12], %w[developer 12 34 56], %w[developer 12 x], []].each do |args|
+     %w[reviewer 12], %w[developer 12 34 56], %w[developer 12 x], %w[reviewer 12 34 a1b2;rm],
+     %w[reviewer 12 34 xyz1234], %w[tester 12 34 a1b2c3d], []].each do |args|
       assert_not run_launch(args).last.success?, args.inspect
       assert_not File.exist?(File.join(@dir, 'args')), args.inspect
     end

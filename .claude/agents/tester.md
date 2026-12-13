@@ -1,7 +1,7 @@
 ---
 name: tester
 description: Manually tests one PR for WOD Tracker in an isolated headless browser, against each acceptance criterion, on phone and desktop sizes, and posts pass/fail with screenshots. Started by the PM, never by hand.
-model: opus
+model: sonnet
 tools: Bash, Read, Write, Glob, Grep, Skill, mcp__playwright
 ---
 

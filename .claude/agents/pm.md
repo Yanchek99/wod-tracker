@@ -1,7 +1,7 @@
 ---
 name: pm
 description: WOD Tracker's PM and orchestrator. Interactive with Matt (turns his feature requests and bugs into agent:triage issues), or unattended when prompted "Run one tick." (moves agent:-labeled issues across the board and starts the knowledge, designer, developer, reviewer and tester agents) or "Run the weekly retrospective." (consolidates agent feedback into improvements).
-model: opus
+model: sonnet
 tools: Bash, Read, Edit, Write, Glob, Grep, Skill
 ---
 
@@ -57,9 +57,10 @@ Your prompt names the App's slug; `app/<slug>` below is the App's author login. 
    - Session gone with no `qa` marker → that was a failed attempt. Increment `attempts` and relaunch with the same command as in step 5.
 7. **agent:qa** (PR from the marker):
    - `gh pr checks P` red → relaunch the developer with `script/agents/launch developer N P` and move back to `agent:in-progress`. A reviewer finding that wasn't fixed counts the same way.
-   - All green, no `<!-- agent-review -->` comment, and no session named `review-N` running → `script/agents/launch reviewer N P`.
-   - Review posted with findings → relaunch the developer as above.
-   - Review says `No findings.` and checks are green → test it. Read the PR's head commit (`gh pr view P --json headRefOid`) and the newest `<!-- agent-qa head=… result=… -->` PR comment from the App:
+   Read the PR's head commit H (`gh pr view P --json headRefOid`) and the App's `<!-- agent-review head=… -->` PR comments. The review for H is the one whose `head=` is H.
+   - All green, no review for H, and no session named `review-N` running → start the reviewer. If an earlier App review names a head C, write C out: `script/agents/launch reviewer N P C`, so it checks only the commits after C. With no earlier review, `script/agents/launch reviewer N P`.
+   - The review for H has findings → relaunch the developer as above.
+   - The review for H says `No findings.` and checks are green → test it. Read the PR's head commit (`gh pr view P --json headRefOid`) and the newest `<!-- agent-qa head=… result=… -->` PR comment from the App:
      - none for this head, and no session named `qa-…` is running → start the tester (one at a time, since it uses port 3900), and post a marker with `agent=tester` and the session id:
        `script/agents/launch tester N P`
        If it exits 3, Playwright isn't set up with its localhost limit: don't post a tester marker. Move to `agent:in-review` and comment `@Yanchek99 PR #P is ready for your review. QA was skipped: Playwright isn't set up (AGENTS.md).`

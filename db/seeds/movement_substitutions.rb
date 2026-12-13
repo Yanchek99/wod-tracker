@@ -85,6 +85,7 @@
   ['Hang Power Clean', 'Russian Kettlebell Swing', :easier],
   ['Hang Squat Clean', 'Hang Power Clean', :easier],
   ['Hanging Knee Raise', 'Sit-up', :easier],
+  ['Jumping Pull-up', 'Ring Row', :easier],
   ['Kettlebell Goblet Squat', 'Air Squat', :easier],
   ['Kettlebell Swing', 'Good Morning', :easier],
   ['Kettlebell Swing', 'Kettlebell Deadlift', :easier],

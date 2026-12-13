@@ -1,18 +1,27 @@
 require 'json'
+require 'time'
 
 # Measures one agent run from its Claude Code session transcript
 # (~/.claude/projects/*/<session>.jsonl), so agents never self-report numbers.
 module RunMetrics
   DENIAL = /\APermission to use (\S+) with command (.+?) has been denied\.?\z/
 
-  Result = Data.define(:tokens_in, :tokens_out, :turns, :duration_s, :cost_usd, :denied) do
+  # tokens_new counts fresh input and cache writes; tokens_cached counts cache
+  # reads, which cost about a tenth as much. cost_usd is nil until the session
+  # exits: Claude Code writes cost-state only then, and a background session
+  # stays open and idle after its work.
+  Result = Data.define(:tokens_new, :tokens_cached, :tokens_out, :turns, :duration_s, :cost_usd, :denied) do
     def to_line
       denials = denied.empty? ? '' : " (#{denied.join(', ')})"
-      "`agent-metrics` tokens #{group(tokens_in)} in / #{group(tokens_out)} out · #{turns} turns · " \
-        "#{duration_s / 60}m #{duration_s % 60}s · $#{format('%.2f', cost_usd)} · denied: #{denied.size}#{denials}"
+      cost = cost_usd ? "$#{format('%.2f', cost_usd)}" : 'cost pending'
+      "`agent-metrics` #{tokens} · #{turns} turns · #{duration_s / 60}m #{duration_s % 60}s · #{cost} · denied: #{denied.size}#{denials}"
     end
 
     private
+
+    def tokens
+      "tokens #{group(tokens_new)} new / #{group(tokens_cached)} cached in / #{group(tokens_out)} out"
+    end
 
     def group(number)
       number.to_s.reverse.scan(/\d{1,3}/).join(',').reverse
@@ -20,14 +29,21 @@ module RunMetrics
   end
 
   def self.from_lines(lines)
-    records = lines.filter_map { |line| parse(line) }.group_by { |r| r['type'] }
+    parsed = lines.filter_map { |line| parse(line) }
+    records = parsed.group_by { |r| r['type'] }
     build(usages(records.fetch('assistant', [])), records.fetch('cost-state', []).last,
-          records.fetch('user', []).flat_map { |r| denials(r) })
+          records.fetch('user', []).flat_map { |r| denials(r) }, span_s(parsed))
   end
 
   # One usage per message id: a streamed message can span several records.
   def self.usages(assistant_records)
     assistant_records.filter_map { |r| r['message'] }.select { |m| m['usage'] }.to_h { |m| [m['id'], m['usage']] }.values
+  end
+
+  # Working time: cost-state's totalDuration also counts the idle time after the work.
+  def self.span_s(records)
+    times = records.filter_map { |r| Time.iso8601(r['timestamp']) if r['timestamp'].is_a?(String) }
+    times.empty? ? 0 : (times.max - times.min).to_i
   end
 
   def self.parse(line)
@@ -54,15 +70,16 @@ module RunMetrics
     content.filter_map { |part| part['text'] if part.is_a?(Hash) }.join
   end
 
-  def self.build(usages, cost_state, denied)
+  def self.build(usages, cost_state, denied, duration_s)
     Result.new(
-      tokens_in: usages.sum { |u| u.values_at('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens').sum(&:to_i) },
+      tokens_new: usages.sum { |u| u.values_at('input_tokens', 'cache_creation_input_tokens').sum(&:to_i) },
+      tokens_cached: usages.sum { |u| u['cache_read_input_tokens'].to_i },
       tokens_out: usages.sum { |u| u['output_tokens'].to_i },
       turns: usages.size,
-      duration_s: (cost_state&.fetch('totalDuration', 0).to_i / 1000),
-      cost_usd: cost_state&.fetch('totalCostUSD', 0).to_f,
+      duration_s: duration_s,
+      cost_usd: cost_state&.fetch('totalCostUSD', nil)&.to_f,
       denied: denied
     )
   end
-  private_class_method :parse, :usages, :denials, :text_of, :build
+  private_class_method :usages, :span_s, :parse, :denials, :text_of, :build
 end

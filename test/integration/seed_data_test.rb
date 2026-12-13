@@ -62,7 +62,7 @@ class SeedDataTest < ActiveSupport::TestCase
       Movement.find_by!(name: movement).easier_options.map(&:name).include?(easier)
     end
 
-    assert_empty missing.map { |movement, easier| "#{movement} -> #{easier}" }
+    assert_empty(missing.map { |movement, easier| "#{movement} -> #{easier}" })
   end
 
   test 'every workout stimulus entry names a seeded workout with an ordered range' do

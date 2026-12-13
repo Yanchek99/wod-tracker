@@ -3,7 +3,7 @@ require_relative '../../../script/agents/lib/design_approval'
 
 class DesignApprovalTest < ActiveSupport::TestCase
   MARKER = '<!-- agent-design-post -->'.freeze
-  APP = 'app/wod-agents'.freeze
+  APP = 'wod-agents[bot]'.freeze
 
   test 'approved by Matt after the latest design post' do
     assert approved?([design_post('2026-12-01T10:00:00Z'), comment('Yanchek99', 'approved', '2026-12-01T11:00:00Z')])
@@ -80,7 +80,7 @@ class DesignApprovalTest < ActiveSupport::TestCase
   end
 
   def approved?(comments)
-    DesignApproval.approved?(comments: comments, designer_login: APP)
+    status(comments) == :approved
   end
 
   def design_post(at)

@@ -27,7 +27,7 @@
     "sass": "^1.109.0",
     "sortablejs": "^1.15.7",
     "tom-select": "^2.7.0",
-    "trix": "^2.1.20"
+    "trix": "^2.1.21"
   },
   "devDependencies": {}
 }

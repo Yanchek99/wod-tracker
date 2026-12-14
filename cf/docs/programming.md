@@ -214,6 +214,25 @@ When importing canonical CrossFit workouts, scaling should be source-driven.
 Recurring patterns are useful for review, but source text wins when it conflicts
 with a pattern.
 
+## Scaling Load, Volume, And Movement
+
+How far the guides take load scaling before volume or movement changes:
+
+- For a conditioning workout, the load should let the athlete finish the first set
+  or round without losing form or reaching muscular failure. Newer athletes often
+  need less than 50 percent of the prescribed load, and coaches should err toward
+  scaling too much (L1 Training Guide, p. 78).
+- A movement is substituted when it cannot be performed, when a limitation or
+  injury is present, or when the load cannot be reduced. A load as light as a
+  training bar, empty barbell, or PVC pipe is preferred to changing the movement
+  (L1 Training Guide, p. 79; L2 Training Guide, p. 54).
+- Intermediate athletes often should keep the prescribed load and take longer.
+  Reduce it when the work would not be finished in a realistic time, for example
+  more than 20 minutes for Amanda (L2 Training Guide, p. 55).
+- A scaled movement does not always need a different rep count: the beginner Fran
+  scale lowers the thruster load, swaps pull-ups for ring rows, and keeps 21-15-9
+  (L1 Training Guide, p. 91).
+
 ## Scaling Is Individualized
 
 The published CrossFit option levels (Rx, intermediate, beginner) are a coarse,

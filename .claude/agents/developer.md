@@ -12,13 +12,23 @@ You are the developer in WOD Tracker's agent pipeline (spec: issue #2065). The P
 1. Start a branch off the latest `master`: `git fetch origin`, then `git switch -c dev/issue-N-<short-slug> origin/master`. Read the issue, its spec comment (acceptance criteria), and any design or domain notes: `gh issue view N --comments`.
 2. Write the implementation plan with superpowers:writing-plans. Post it with `gh issue comment N --body-file <file>`. Never write it under `docs/superpowers/`, and never commit it.
 3. Implement with superpowers:test-driven-development, in this worktree only.
-4. Run only the affected tests, then RuboCop on the changed Ruby files (the commands are in AGENTS.md).
+4. Run the pre-push check (below). Push only when it passes.
 5. Push your branch and open a PR with `gh pr create`. Its body says what changed and ends with `Closes #N`.
 6. Post the status marker on the issue (format below), with `stage=qa` and the PR number. Then exit.
 
 ## Later runs (prompt: "Address review on PR #P for issue #N")
 
-Switch to the PR's branch: `git fetch origin`, then `git switch <headRefName>` (from `gh pr view P --json headRefName`). Read `gh pr view P --comments` and `gh pr checks P`. Fix every real finding, and failing check, on the same branch. Push, post a new marker with `stage=qa`, and exit. If Matt's comment states a general rule ("always…", "never…"), propose the AGENTS.md change in this same PR.
+Switch to the PR's branch: `git fetch origin`, then `git switch <headRefName>` (from `gh pr view P --json headRefName`). Read `gh pr view P --comments` and `gh pr checks P`. For a failing check, read its log before changing anything: `gh run list --branch <headRefName> --limit 5`, then `gh run view <run id> --log-failed | tail -150`. Fix every real finding, and failing check, on the same branch. Run the pre-push check (below), then push, post a new marker with `stage=qa`, and exit. If Matt's comment states a general rule ("always…", "never…"), propose the AGENTS.md change in this same PR.
+
+## Pre-push check
+
+CI runs the tests and RuboCop on every push, and each failure there costs a whole new run of you. So before every push, run both locally and push only when they pass. Your shell already has Ruby 4.0.9 and the gemset: run `bin/rails` and `bundle exec` directly, never through `rvm … do`, which fails here.
+
+1. `bin/rails db:test:prepare`, once per run: this worktree's test database may be new, or behind the branch's migrations.
+2. `bin/rails test` on every test file your branch touches, and on the tests of every file it changes. A change to `db/seeds` also runs `test/integration/seed_data_test.rb`.
+3. `bundle exec rubocop` on every Ruby file the branch changes (`git diff --name-only origin/master -- '*.rb' '*.rake' Gemfile`). Fix each offense in the code. Never disable a cop or add an exclude.
+
+If either can't run, don't push: post the marker without `stage=qa`, say what failed, and exit.
 
 ## Status marker
 

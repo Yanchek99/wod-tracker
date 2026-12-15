@@ -430,10 +430,10 @@ readdirp@^5.0.0:
   resolved "https://registry.yarnpkg.com/readdirp/-/readdirp-5.0.0.tgz#fbf1f71a727891d685bb1786f9ba74084f6e2f91"
   integrity sha512-9u/XQ1pvrQtYyMpZe7DXKv2p5CNvyVwzUB6uhLAnQwHMSgKMBR62lc7AHljaeteeHXn11XTAaLLUVZYVZyuRBQ==
 
-sass@^1.108.2:
-  version "1.108.2"
-  resolved "https://registry.yarnpkg.com/sass/-/sass-1.108.2.tgz#ff9c74eba53c53cf30b248fd042dda543ed909f7"
-  integrity sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==
+sass@^1.109.0:
+  version "1.109.0"
+  resolved "https://registry.yarnpkg.com/sass/-/sass-1.109.0.tgz#e071643a0ea6f02124d73354b6e628f66029910d"
+  integrity sha512-tjCm9Z8mutJQqosjpjrupwdUNo47XyH7l4oqvURS/Gyz1WlBeEV+Jo0ZOyhlIZrmFi+2Zz196Sa/bkX8l1lPRw==
   dependencies:
     chokidar "^5.0.0"
     immutable "^5.1.5"
@@ -471,9 +471,9 @@ tom-select@^2.7.0:
     "@orchidjs/sifter" "^1.1.0"
     "@orchidjs/unicode-variants" "^1.1.2"
 
-trix@^2.1.20:
-  version "2.1.20"
-  resolved "https://registry.yarnpkg.com/trix/-/trix-2.1.20.tgz#06d63dec50880be22e0331ea9273a3b93d3fd075"
-  integrity sha512-0eMlrJeXyyTYODf1ObkJDr0Rk1SXKDbjvGWos8SGblKylUhuQy5j3hF8is01tBBkAag5lHtMai2juwqL4DdaIQ==
+trix@^2.1.21:
+  version "2.1.21"
+  resolved "https://registry.yarnpkg.com/trix/-/trix-2.1.21.tgz#d74db336700d9d4d03ebf01f882f1ce8503b0952"
+  integrity sha512-o6HlcQh1xZJ/LRg5+afPvNbIleWhLA50XB+VpnD9IaBLHLABeA4880IUezxe4YZF47Vw52eWDS/fLP0MAMZ1ZA==
   dependencies:
     dompurify "^3.2.5"

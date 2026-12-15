@@ -11,7 +11,7 @@ module DesignApproval
   # :waiting  - Matt hasn't commented since the latest design post
   # :approved - Matt's latest comment since the post starts with "approved"
   # :feedback - Matt's latest comment since the post asks for something else
-  # designer_login is the App as gh reports it (`app/<slug>`): a design post by anyone
+  # designer_login is the App as the REST API reports it (`<slug>[bot]`): a design post by anyone
   # else is ignored, so a third party can't post a design for Matt to approve.
   def self.status(comments:, designer_login:, approver: 'Yanchek99', designer_marker: MARKER)
     sorted = comments.sort_by { |c| Time.iso8601(c['createdAt']) }
@@ -22,9 +22,5 @@ module DesignApproval
     return :waiting unless latest_reply
 
     latest_reply['body'].to_s.match?(APPROVED) ? :approved : :feedback
-  end
-
-  def self.approved?(**)
-    status(**) == :approved
   end
 end

@@ -198,6 +198,35 @@ For newer athletes the two factors to scale are intensity and volume (L1 guide):
 - Movement substitutions should preserve a similar movement function and range of
   motion. Substitute the movement only after adjusting load, distance, and reps.
 
+A movement is substituted only when it cannot be performed at all, or when a
+limitation or injury is present or the load cannot be reduced, because avoiding
+a movement keeps the athlete from developing it (L1 guide, p. 79). When choosing
+the substitute, the L1 guide lists four things to weigh (p. 79):
+
+1. Whether the movement is driven mainly by the lower or the upper body.
+2. The movement function (for example push versus pull).
+3. The range of motion, especially at the hips, knees, and ankles.
+4. The plane of movement.
+
+These are weighed together rather than as a strict match. The guides' own
+pull-up scale, the ring row, keeps an upper-body pull in a different plane (L1
+guide, pp. 80 and 83-85), and the beginner Fran scale uses ring rows because they
+"lower the upper-body demand" while still building pulling strength (L1 guide,
+p. 91). A ring row's difficulty is adjusted by foot position: a more vertical body
+is easier (L1 guide, p. 91).
+
+One movement may be replaced by several to keep its function and range of motion
+(L2 guide, p. 54). The muscle-up, which combines a pull-up and a dip (L1 guide,
+p. 232), is scaled with an upper-body pull plus an upper-body push, such as
+jumping pull-ups or ring rows with bench dips, assisted dips, or push-ups (L2
+guide, p. 55; L1 guide, p. 82), or with a banded version of the muscle-up itself
+(L1 guide, p. 82).
+
+A substituted, less challenging movement does not automatically get more reps:
+single-unders replacing double-unders need not be done at two or three times the
+reps, and beginners often need less volume even after a substitution (L2 guide,
+pp. 54-55).
+
 To scale a workout, review its intended stimulus — movement functions, loading,
 time frame, and volume (L2 guide) — and adhere to as many of those variables as
 possible in light of the individual's capacity while still providing a significant
@@ -213,6 +242,45 @@ substitution that replicates the original function as closely as possible.
 When importing canonical CrossFit workouts, scaling should be source-driven.
 Recurring patterns are useful for review, but source text wins when it conflicts
 with a pattern.
+
+## Scaling Load, Volume, And Movement
+
+How far the guides take load scaling before volume or movement changes:
+
+- For a conditioning workout, the load should let the athlete finish the first set
+  or round without losing form or reaching muscular failure. Newer athletes often
+  need less than 50 percent of the prescribed load, and coaches should err toward
+  scaling too much (L1 Training Guide, p. 78).
+- A movement is substituted when it cannot be performed, when a limitation or
+  injury is present, or when the load cannot be reduced. A load as light as a
+  training bar, empty barbell, or PVC pipe is preferred to changing the movement
+  (L1 Training Guide, p. 79; L2 Training Guide, p. 54).
+- Intermediate athletes often should keep the prescribed load and take longer.
+  Reduce it when the work would not be finished in a realistic time, for example
+  more than 20 minutes for Amanda (L2 Training Guide, p. 55).
+- A scaled movement does not always need a different rep count: the beginner Fran
+  scale lowers the thruster load, swaps pull-ups for ring rows, and keeps 21-15-9
+  (L1 Training Guide, p. 91).
+
+What a chosen load or substitute is checked against:
+
+- Set breaks show whether a scale fits. In Fran, the sets of 21, 15, and 9
+  should need no more than three, two, and one breaks (L1 Training Guide,
+  p. 88). A moderate clean and jerk load can be moved for 5 reps in short
+  succession (L1 Training Guide, p. 97).
+- The push press moves as much as 30 percent more than the shoulder press, and
+  the push jerk as much as 30 percent more than the push press. These are upper
+  figures, not conversion factors (L1 Training Guide, p. 122).
+- For an injured athlete, a substitute can carry a different load than the
+  original: a 135-pound snatch may become a 135-pound back squat, or heavier
+  (L2 Training Guide, p. 57).
+- Ring rows, jumping pull-ups, and banded pull-ups all appear as scaled pull-ups
+  without a ranking between them (L1 Training Guide, p. 80). A more vertical
+  body position makes a ring row easier (L1 Training Guide, p. 91).
+- Intermediate athletes are best served by scaling the same movement or load
+  differently from one workout to the next (L2 Training Guide, p. 55).
+- Dynamax medicine balls range from 4 to 30 pounds (L1 Training Guide, p. 128).
+  The guides give no load steps for kettlebells or dumbbells.
 
 ## Scaling Is Individualized
 

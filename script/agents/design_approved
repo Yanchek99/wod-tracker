@@ -8,10 +8,14 @@ require_relative 'lib/design_approval'
 
 issue = ARGV.fetch(0) { abort 'usage: script/agents/design_approved ISSUE_NUMBER' }
 slug = ENV.fetch('GITHUB_APP_SLUG') { abort 'design_approved: GITHUB_APP_SLUG is not set' }
-out, status = Open3.capture2('gh', 'issue', 'view', issue, '--json', 'comments')
-abort "design_approved: gh issue view #{issue} failed" unless status.success?
+# The REST API, unlike `gh issue view`, names the App's comments `<slug>[bot]`,
+# which no person can register.
+out, status = Open3.capture2('gh', 'api', '--paginate', '--slurp', "repos/{owner}/{repo}/issues/#{issue}/comments")
+abort "design_approved: gh api comments for #{issue} failed" unless status.success?
 
 # launchd runs have no UTF-8 locale, so gh's output would read as US-ASCII.
-status = DesignApproval.status(comments: JSON.parse(out.force_encoding(Encoding::UTF_8)).fetch('comments'),
-                               designer_login: "app/#{slug}")
+comments = JSON.parse(out.force_encoding(Encoding::UTF_8)).flatten.map do |c|
+  { 'author' => { 'login' => c.dig('user', 'login') }, 'createdAt' => c['created_at'], 'body' => c['body'] }
+end
+status = DesignApproval.status(comments: comments, designer_login: "#{slug}[bot]")
 exit({ approved: 0, feedback: 2 }.fetch(status, 1))

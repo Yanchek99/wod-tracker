@@ -67,7 +67,6 @@ yarn-debug.log*
 # AI
 /.claude/*
 !/.claude/agents/
-!/.claude/skills/
 /.worktrees/
 /.superpowers/
 

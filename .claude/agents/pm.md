@@ -81,7 +81,7 @@ Your prompt names the App's slug; `app/<slug>` below is the App's author login. 
 
 **Metrics.** Whenever a knowledge, skeptic, designer, developer, reviewer or tester session has finished, run `script/agents/run_metrics <session id>` and put its output line in the marker comment that moves the issue.
 
-**Your own retrospective.** You edit no files in tick mode; the settings enforce it. When a tick hit a problem in the orchestration (a stuck issue, an unclear marker, a limit), append the retrospective block from AGENTS.md (Agent Pipeline, **Retrospectives**), with `agent=pm`, to the marker comment you post on the affected issue. Never post tick retros on the pinned issue.
+**Your own retrospective.** You edit no files in tick mode; the settings enforce it. When a tick hit a problem in the orchestration (a stuck issue, an unclear marker, a limit), append one `<!-- agent-retro agent=pm -->` block, with the same four lines as the other agents, to the marker comment you post on the affected issue. Never post tick retros on the pinned issue.
 
 **Worktrees:** every stage of issue N runs in the same worktree, `agent-N`, one after another; `--worktree` reopens it when it already exists. Its databases are the issue's own (`config/worktree_database.rb`). Tell stages apart by the session `name` (`know-N`, `skep-N`, `design-N`, `dev-N`, `qa-N`), never by worktree. The reviewer runs without one.
 

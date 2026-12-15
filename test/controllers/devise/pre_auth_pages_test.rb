@@ -97,5 +97,16 @@ module Devise
       assert_select '.auth-alert--error', count: 0
       assert_select '.auth-links a[href=?]', new_user_password_path, count: 0
     end
+
+    test 'a new password that cannot be saved says why when the problem has no field on the page' do
+      user = users(:mathew)
+      token = user.send_reset_password_instructions
+      user.weight = nil
+      user.save(validate: false) # an account saved before weight was required
+      put user_password_url, params: { user: { reset_password_token: token, password: 'secret123', password_confirmation: 'secret123' } }
+
+      assert_response :unprocessable_entity
+      assert_select '.auth-card .auth-alert--error', "Weight can't be blank"
+    end
   end
 end

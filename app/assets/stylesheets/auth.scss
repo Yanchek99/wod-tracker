@@ -134,7 +134,7 @@ body.auth-page {
   color: var(--auth-text);
 }
 
-// Field: label (and note or error) inside on the left, value on the right.
+// Field: label (and note or error) inside on the left, then the value, typed from the left.
 .auth-field {
   display: flex;
   align-items: center;
@@ -153,12 +153,18 @@ body.auth-page {
   &--error:focus-within {
     box-shadow: inset 0 0 0 1.5px var(--auth-error);
   }
+
+  // The inside border stays red, so focus needs its own ring.
+  &--error:focus-within {
+    outline: 2px solid var(--auth-accent);
+    outline-offset: 2px;
+  }
 }
 
+// The text column wraps, so a long label or note never squeezes the input away.
 .auth-field-text {
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
   padding: .5rem 0;
 }
 
@@ -180,8 +186,10 @@ body.auth-page {
 
 .auth-field-input {
   @include auth-detail-strong;
+  // 16px, not the design's 14px: iPhone Safari zooms in on a focused field with smaller text.
+  font-size: 1rem;
   flex: 1;
-  min-width: 0;
+  min-width: 7.5rem;
   height: 3.5rem;
   padding: 0;
   border: 0;
@@ -189,7 +197,6 @@ body.auth-page {
   background: transparent;
   color: var(--auth-text);
   font-family: inherit;
-  text-align: right;
   appearance: none;
 
   &::placeholder {
@@ -215,12 +222,23 @@ body.auth-page {
 
 select.auth-field-input {
   cursor: pointer;
-  text-align-last: right;
+}
+
+// A typed number is only as wide as its digits, so the unit sits right after it.
+.auth-field-input[type="number"] {
+  min-width: 2ch;
+
+  &:not(:placeholder-shown) {
+    flex: 0 1 auto;
+    width: 6ch;
+    field-sizing: content;
+  }
 }
 
 // The unit follows a typed value only ("185 lb").
 .auth-field-unit {
   @include auth-detail-strong;
+  font-size: 1rem;
   margin-left: -.5rem;
   color: var(--auth-text);
 

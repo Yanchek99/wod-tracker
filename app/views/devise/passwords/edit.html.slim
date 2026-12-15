@@ -1,6 +1,8 @@
 - content_for :header
   | Choose a new password
-- resource.errors.messages_for(:reset_password_token).each do |message|
+/ Errors with no field on this page (the link, or other account details that block saving) are alerts.
+- resource.errors.reject { |error| [:password, :password_confirmation].include?(error.attribute) }.each do |error|
+  - message = error.attribute == :reset_password_token ? error.message : error.full_message
   = render 'devise/shared/alert', kind: :error, message: message.upcase_first
 = simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f|
   = f.hidden_field :reset_password_token

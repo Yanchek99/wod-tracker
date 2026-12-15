@@ -6,7 +6,7 @@ require 'shellwords'
 #   pm     - the PM tick: launches and lists background sessions, edits no files
 #   retro  - the PM's weekly retrospective: metrics and AGENTS.md edits, no session launches. Claude Code
 #            lets only a person approve writes to .claude/agents, so agent changes are proposed in issues.
-#   worker - developer and reviewer sessions, which may not run claude at all
+#   worker - developer, reviewer and skeptic sessions, which may not run claude at all
 #   designer, tester, knowledge - worker plus each agent's own tools: only the
 #            designer gets FigCraft and only the tester gets Playwright
 # Built in Ruby rather than sed so paths and slugs are never re-parsed.

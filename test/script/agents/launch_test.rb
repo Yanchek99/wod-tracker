@@ -23,6 +23,13 @@ class LaunchTest < ActiveSupport::TestCase
                      '--settings', '/s/knowledge.json', 'Write domain notes for issue #12']
   end
 
+  test 'the skeptic runs in the issue worktree with worker settings' do
+    assert_launched %w[skeptic 12],
+                    ['--bg', '--name', 'skep-12', '--worktree', 'agent-12', '--agent', 'skeptic',
+                     '--setting-sources', 'user,project', '--permission-mode', 'dontAsk',
+                     '--settings', '/s/worker.json', 'Challenge the spec for issue #12']
+  end
+
   test 'designer and developer get their prompts' do
     assert_equal 'Design issue #12', launch('designer', '12').last
     assert_equal 'Build issue #12', launch('developer', '12').last
@@ -57,7 +64,7 @@ class LaunchTest < ActiveSupport::TestCase
   end
 
   test 'anything else is refused' do
-    [%w[pm 12], %w[knowledge abc], %w[knowledge 12/../x], %w[knowledge 12 34], %w[tester 12],
+    [%w[pm 12], %w[knowledge abc], %w[knowledge 12/../x], %w[knowledge 12 34], %w[skeptic 12 34], %w[tester 12],
      %w[reviewer 12], %w[developer 12 34 56], %w[developer 12 x], %w[reviewer 12 34 a1b2;rm],
      %w[reviewer 12 34 xyz1234], %w[tester 12 34 a1b2c3d], []].each do |args|
       assert_not run_launch(args).last.success?, args.inspect

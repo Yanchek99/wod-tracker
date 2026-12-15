@@ -233,6 +233,26 @@ How far the guides take load scaling before volume or movement changes:
   scale lowers the thruster load, swaps pull-ups for ring rows, and keeps 21-15-9
   (L1 Training Guide, p. 91).
 
+What a chosen load or substitute is checked against:
+
+- Set breaks show whether a scale fits. In Fran, the sets of 21, 15, and 9
+  should need no more than three, two, and one breaks (L1 Training Guide,
+  p. 88). A moderate clean and jerk load can be moved for 5 reps in short
+  succession (L1 Training Guide, p. 97).
+- The push press moves as much as 30 percent more than the shoulder press, and
+  the push jerk as much as 30 percent more than the push press. These are upper
+  figures, not conversion factors (L1 Training Guide, p. 122).
+- For an injured athlete, a substitute can carry a different load than the
+  original: a 135-pound snatch may become a 135-pound back squat, or heavier
+  (L2 Training Guide, p. 57).
+- Ring rows, jumping pull-ups, and banded pull-ups all appear as scaled pull-ups
+  without a ranking between them (L1 Training Guide, p. 80). A more vertical
+  body position makes a ring row easier (L1 Training Guide, p. 91).
+- Intermediate athletes are best served by scaling the same movement or load
+  differently from one workout to the next (L2 Training Guide, p. 55).
+- Dynamax medicine balls range from 4 to 30 pounds (L1 Training Guide, p. 128).
+  The guides give no load steps for kettlebells or dumbbells.
+
 ## Scaling Is Individualized
 
 The published CrossFit option levels (Rx, intermediate, beginner) are a coarse,

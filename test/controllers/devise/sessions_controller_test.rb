@@ -58,7 +58,7 @@ module Devise
       post user_session_url, params: { user: { email: @user.email, password: 'wrong' } }
 
       assert_response :unprocessable_entity
-      assert_select '.auth-card .auth-alert--error[role=alert]', 'Invalid Email or password.'
+      assert_select '.auth-card .auth-alert--error[role=alert]', 'Invalid email or password.'
       assert_select '.auth-field--error', count: 0
       assert_select 'input#user_email[value=?]', @user.email
       assert_select 'input#user_password[autofocus]'

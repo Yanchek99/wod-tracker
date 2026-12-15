@@ -198,6 +198,35 @@ For newer athletes the two factors to scale are intensity and volume (L1 guide):
 - Movement substitutions should preserve a similar movement function and range of
   motion. Substitute the movement only after adjusting load, distance, and reps.
 
+A movement is substituted only when it cannot be performed at all, or when a
+limitation or injury is present or the load cannot be reduced, because avoiding
+a movement keeps the athlete from developing it (L1 guide, p. 79). When choosing
+the substitute, the L1 guide lists four things to weigh (p. 79):
+
+1. Whether the movement is driven mainly by the lower or the upper body.
+2. The movement function (for example push versus pull).
+3. The range of motion, especially at the hips, knees, and ankles.
+4. The plane of movement.
+
+These are weighed together rather than as a strict match. The guides' own
+pull-up scale, the ring row, keeps an upper-body pull in a different plane (L1
+guide, pp. 80 and 83-85), and the beginner Fran scale uses ring rows because they
+"lower the upper-body demand" while still building pulling strength (L1 guide,
+p. 91). A ring row's difficulty is adjusted by foot position: a more vertical body
+is easier (L1 guide, p. 91).
+
+One movement may be replaced by several to keep its function and range of motion
+(L2 guide, p. 54). The muscle-up, which combines a pull-up and a dip (L1 guide,
+p. 232), is scaled with an upper-body pull plus an upper-body push, such as
+jumping pull-ups or ring rows with bench dips, assisted dips, or push-ups (L2
+guide, p. 55; L1 guide, p. 82), or with a banded version of the muscle-up itself
+(L1 guide, p. 82).
+
+A substituted, less challenging movement does not automatically get more reps:
+single-unders replacing double-unders need not be done at two or three times the
+reps, and beginners often need less volume even after a substitution (L2 guide,
+pp. 54-55).
+
 To scale a workout, review its intended stimulus — movement functions, loading,
 time frame, and volume (L2 guide) — and adhere to as many of those variables as
 possible in light of the individual's capacity while still providing a significant

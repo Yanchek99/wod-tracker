@@ -1284,6 +1284,11 @@ banded_strict_pull_up = Movement.find_or_initialize_by(name: 'Banded Strict Pull
                              equipment: :pull_up_bar, skill_level: :basic)
   movement.save!
 end
+box_pistol = Movement.find_or_initialize_by(name: 'Box Pistol').tap do |movement|
+  movement.assign_attributes(family: :gymnastics, function_roles: { primary: [:squat] }, equipment: :box,
+                             skill_level: :intermediate)
+  movement.save!
+end
 hand_elevated_push_up = Movement.find_or_initialize_by(name: 'Hand-elevated Push-up').tap do |movement|
   movement.assign_attributes(family: :gymnastics, function_roles: { primary: [:horizontal_push] }, skill_level: :basic)
   movement.save!

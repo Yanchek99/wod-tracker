@@ -1,3 +1,2 @@
 - flash.each do |type, message|
-  .alert role="alert" class=(type.to_s == 'notice' ? 'alert-success' : 'alert-danger')
-    = message
+  = render 'devise/shared/alert', kind: (type.to_s == 'notice' ? :notice : :error), message: message

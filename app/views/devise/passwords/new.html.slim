@@ -1,9 +1,5 @@
 - content_for :header
   | Reset your password
-p.text-center.text-muted.small.mb-4 Enter your email and we'll send you a link to reset your password.
 = simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f|
-  = f.error_notification
-  .form-inputs
-    = f.input :email, required: true, autofocus: true
-  .form-actions.d-grid
-    = f.button :submit, "Send reset link", class: 'btn btn-primary'
+  = render 'devise/shared/field', f: f, attribute: :email, label: 'Email', type: :email, autocomplete: 'email', autofocus: true, note: "We'll send you a reset link"
+  = f.submit "Send reset link", class: 'auth-button auth-button--primary'

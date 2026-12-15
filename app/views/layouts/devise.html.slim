@@ -7,19 +7,18 @@ html.auth-html lang="en"
     title WOD Tracker
     = csrf_meta_tags
     = csp_meta_tag
-    = render 'layouts/pwa_head', theme_color: '#052E16'
+    = render 'layouts/pwa_head', theme_color: '#F4F6F5', dark_theme_color: '#0B0F0D'
 
     = stylesheet_link_tag 'application', media: 'all', 'data-turbo-track': 'reload'
     = javascript_include_tag 'application', 'data-turbo-track': 'reload'
-  body.auth-page data-controller="auth-backdrop"
+  body.auth-page
     main.auth-shell
       .auth-brand
         .auth-logo W
         .auth-app-name WOD Tracker
         .auth-tagline Log it. Track it. Beat it.
-      .card.auth-card
-        .card-body
-          h1.auth-title = yield(:header)
-          = render 'devise/shared/flash'
-          = yield
+      .auth-card
+        h1.auth-title = yield(:header)
+        = render 'devise/shared/flash'
+        = yield
       = render "devise/shared/links"

@@ -41,11 +41,26 @@ module Devise
       assert_select 'button[data-action="password-toggle#toggle"][aria-label="Show password"]'
     end
 
-    test 'a failed login shows the error inside the card and focuses the password' do
+    test 'login page has remember me in the card and the other links under it' do
+      get new_user_session_url
+
+      assert_select 'h1.auth-title', 'Log in'
+      assert_select '.auth-card .auth-checkbox input[type=checkbox]#user_remember_me'
+      assert_select '.auth-card .auth-checkbox label[for="user_remember_me"]', 'Remember me'
+      assert_select 'input[type=submit].auth-button--primary[value="Log in"]'
+      assert_select 'button.auth-button--secondary[data-action="passkey#authenticate"]'
+      assert_select '.auth-card a[href=?]', new_user_password_path, count: 0
+      assert_select '.auth-links a[href=?]', new_user_password_path, 'Forgot password?'
+      assert_select '.auth-links a[href=?]', new_user_registration_path, 'Create an account'
+    end
+
+    test 'a failed login shows the error alert inside the card and focuses the password' do
       post user_session_url, params: { user: { email: @user.email, password: 'wrong' } }
 
       assert_response :unprocessable_entity
-      assert_select '.auth-card .alert-danger', text: /invalid email or password/i
+      assert_select '.auth-card .auth-alert--error[role=alert]', 'Invalid Email or password.'
+      assert_select '.auth-field--error', count: 0
+      assert_select 'input#user_email[value=?]', @user.email
       assert_select 'input#user_password[autofocus]'
       assert_select 'input#user_email[autofocus]', count: 0
     end

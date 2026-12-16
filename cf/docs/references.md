@@ -23,6 +23,15 @@ Use these as practical coaching references for workout-level programming,
 variance variables, intensity-preserving workout traits, look-back planning,
 template development, targeted blocks, and benchmark-based evaluation.
 
+## A Theoretical Template for CrossFit's Programming
+
+Source:
+https://library.crossfit.com/free/pdf/06_03_CF_Template.pdf
+
+Part 2 of Programming Basics links to this CrossFit Journal article for its
+template discussion. Use it as the source for the 3-on/1-off template and its
+modal (M, G, W) day patterns.
+
 ## CrossFit Hero Workouts
 
 Source:

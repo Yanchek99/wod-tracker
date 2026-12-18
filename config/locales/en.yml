@@ -37,8 +37,6 @@ en:
           attributes:
             position:
               taken: only used once per workout
-            email:
-              not_found: email not found
             password:
               too_short: too short (%{count} characters minimum)
             password_confirmation:

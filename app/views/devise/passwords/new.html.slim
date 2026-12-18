@@ -1,5 +1,5 @@
 - content_for :header
   | Reset your password
-= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f|
+= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, novalidate: true }) do |f|
   = render 'devise/shared/field', f: f, attribute: :email, label: 'Email', type: :email, autocomplete: 'email', autofocus: true, note: "We'll send you a reset link"
   = f.submit "Send reset link", class: 'auth-button auth-button--primary'

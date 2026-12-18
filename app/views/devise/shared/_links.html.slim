@@ -1,5 +1,7 @@
+/ Choosing a new password has no way out but a fresh link, offered when this one is no good.
+- choosing_password = controller_name == 'passwords' && %w[edit update].include?(action_name)
 ul.auth-links
-  - if controller_name == 'passwords' && resource.errors.include?(:reset_password_token)
+  - if choosing_password && resource.errors.include?(:reset_password_token)
     li.auth-link = link_to "Send a new reset link", new_password_path(resource_name)
 
   - if controller_name == 'registrations'
@@ -9,10 +11,10 @@ ul.auth-links
   - elsif controller_name == 'sessions'
     - if devise_mapping.recoverable?
       li.auth-link = link_to "Forgot password?", new_password_path(resource_name)
-  - else
+  - elsif !choosing_password
     li.auth-link = link_to "Back to log in", new_session_path(resource_name)
 
-  - if devise_mapping.registerable? && controller_name != 'registrations'
+  - if devise_mapping.registerable? && controller_name != 'registrations' && !choosing_password
     li.auth-link
       span.auth-link-lead New here?
       = link_to "Create an account", new_registration_path(resource_name)

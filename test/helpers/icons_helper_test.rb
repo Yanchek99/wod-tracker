@@ -3,7 +3,7 @@ require 'test_helper'
 class IconsHelperTest < ActionView::TestCase
   NAMES = %i[
     calendar dumbbell clipboard_list trophy history user chevron_left chevron_right plus check log_out shield settings pencil
-    chevron_down eye eye_off
+    chevron_down eye eye_off alert_circle info
   ].freeze
 
   test 'icon renders an aria-hidden inline svg' do

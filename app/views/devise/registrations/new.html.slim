@@ -6,6 +6,6 @@
   = render 'devise/shared/field', f: f, attribute: :password_confirmation, label: 'Confirm password', type: :password, autocomplete: 'new-password'
   = render 'devise/shared/field', f: f, attribute: :first_name, label: 'First name', autocomplete: 'given-name'
   = render 'devise/shared/field', f: f, attribute: :last_name, label: 'Last name', autocomplete: 'family-name'
-  = render 'devise/shared/field', f: f, attribute: :weight, label: 'Weight', type: :number, unit: resource.load_display_unit
+  = render 'devise/shared/field', f: f, attribute: :weight, label: 'Weight (lb)', type: :number
   = render 'devise/shared/field', f: f, attribute: :sex, label: 'Sex', type: :select, collection: User.sexes.keys.map { |sex| [sex.titleize, sex] }, prompt: 'Select'
   = f.submit "Create account", class: 'auth-button auth-button--primary'

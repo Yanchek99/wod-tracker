@@ -12,6 +12,7 @@ html.auth-html lang="en"
     = stylesheet_link_tag 'application', media: 'all', 'data-turbo-track': 'reload'
     = javascript_include_tag 'application', 'data-turbo-track': 'reload'
   body.auth-page
+    = render 'devise/shared/flash'
     main.auth-shell
       .auth-brand
         .auth-logo W
@@ -19,6 +20,5 @@ html.auth-html lang="en"
         .auth-tagline Log it. Track it. Beat it.
       .auth-card
         h1.auth-title = yield(:header)
-        = render 'devise/shared/flash'
         = yield
       = render "devise/shared/links"

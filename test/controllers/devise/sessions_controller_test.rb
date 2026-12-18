@@ -25,6 +25,17 @@ module Devise
       assert_redirected_to new_workout_url
     end
 
+    test 'being sent to log in shows no message' do
+      [root_url, new_workout_url].each do |url|
+        get url
+        assert_redirected_to new_user_session_url
+        follow_redirect!
+
+        assert_select 'h1.auth-title', 'Log in'
+        assert_select '.auth-toast', count: 0
+      end
+    end
+
     test 'login page offers log in with a passkey' do
       get new_user_session_url
 

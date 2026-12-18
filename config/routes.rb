@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   mount RailsAdmin::Engine => '/admin', as: 'rails_admin'
   # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
-  devise_for :users, controllers: { registrations: 'users/registrations' }
+  devise_for :users, controllers: { registrations: 'users/registrations', passwords: 'users/passwords' }
   devise_scope :user do
     post 'passkey_session/options', to: 'users/passkey_sessions#options', as: :options_passkey_session
     post 'passkey_session', to: 'users/passkey_sessions#create', as: :passkey_session

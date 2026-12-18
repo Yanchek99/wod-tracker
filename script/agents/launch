@@ -25,7 +25,7 @@ case "$role" in
     [[ -z "$pr" ]] || usage
     name="design-$issue" settings="$WOD_AGENTS_DESIGNER_SETTINGS" prompt="Design issue #$issue" ;;
   developer)
-    name="dev-$issue" settings="$WOD_AGENTS_WORKER_SETTINGS"
+    name="dev-$issue" settings="$WOD_AGENTS_DEVELOPER_SETTINGS"
     if [[ -n "$pr" ]]; then prompt="Address review on PR #$pr for issue #$issue"; else prompt="Build issue #$issue"; fi ;;
   tester)
     [[ -n "$pr" ]] || usage

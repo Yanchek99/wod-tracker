@@ -37,8 +37,8 @@ export WOD_AGENTS_SETTINGS="$state/settings-pm.json" WOD_AGENTS_WORKER_SETTINGS=
 export WOD_AGENTS_STATE_DIR="$state"
 retro_settings="$state/settings-retro.json"
 export WOD_AGENTS_DESIGNER_SETTINGS="$state/settings-designer.json" WOD_AGENTS_TESTER_SETTINGS="$state/settings-tester.json"
-export WOD_AGENTS_KNOWLEDGE_SETTINGS="$state/settings-knowledge.json"
-for role in pm worker retro designer tester knowledge; do
+export WOD_AGENTS_KNOWLEDGE_SETTINGS="$state/settings-knowledge.json" WOD_AGENTS_DEVELOPER_SETTINGS="$state/settings-developer.json"
+for role in pm worker retro developer designer tester knowledge; do
   case "$role" in
     pm) file="$WOD_AGENTS_SETTINGS" ;; worker) file="$WOD_AGENTS_WORKER_SETTINGS" ;; retro) file="$retro_settings" ;;
     *) file="$state/settings-$role.json" ;;

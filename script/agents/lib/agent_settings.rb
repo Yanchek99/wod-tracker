@@ -6,13 +6,14 @@ require 'shellwords'
 #   pm     - the PM tick: launches and lists background sessions, edits no files
 #   retro  - the PM's weekly retrospective: metrics and AGENTS.md edits, no session launches. Claude Code
 #            lets only a person approve writes to .claude/agents, so agent changes are proposed in issues.
-#   worker - developer and reviewer sessions, which may not run claude at all
-#   designer, tester, knowledge - worker plus each agent's own tools: only the
-#            designer gets FigCraft and only the tester gets Playwright
+#   worker - reviewer sessions, which may not run claude at all
+#   developer, designer, tester, knowledge - worker plus each agent's own tools: only the
+#            developer gets git rm and gh pr edit, only the designer gets FigCraft and only
+#            the tester gets Playwright
 # Built in Ruby rather than sed so paths and slugs are never re-parsed.
 module AgentSettings
-  ROLES = %i[pm retro worker designer tester knowledge].freeze
-  WORKER_ROLES = %i[worker designer tester knowledge].freeze
+  ROLES = %i[pm retro worker developer designer tester knowledge].freeze
+  WORKER_ROLES = %i[worker developer designer tester knowledge].freeze
   LAUNCH_ALLOW = ['Bash(script/agents/launch *)', 'Bash(claude agents --json*)', 'Bash(claude logs *)'].freeze
   METRICS_ALLOW = ['Bash(script/agents/run_metrics *)', 'Bash(script/agents/tick_totals *)'].freeze
   FILE_EDIT_ALLOW = %w[Edit Write].freeze
@@ -20,6 +21,12 @@ module AgentSettings
   PM_DENY = ['Bash(claude *bypassPermissions*)', 'Bash(claude *dangerously*)', 'Bash(claude *--permission-mode acceptEdits*)',
              'Bash(claude *--permission-mode auto*)', 'Bash(claude *--allowedTools*)', 'Bash(claude *--allowed-tools*)'].freeze
   WORKER_DENY = ['Bash(claude *)', 'Bash(script/agents/launch *)'].freeze
+  # The developer deletes files its change makes obsolete, one path at a time, and keeps its
+  # PR description current. git rm skips the Edit denies, so it gets the protected paths itself.
+  DEVELOPER_ALLOW = ['Bash(git rm *)', 'Bash(gh pr edit *)'].freeze
+  DEVELOPER_DENY = ['Bash(git rm -r*)', 'Bash(git rm * -r*)', 'Bash(git rm .)', 'Bash(git rm * .)', 'Bash(git rm *..*)',
+                    'Bash(git rm *script/agents*)', 'Bash(git rm *.claude*)', 'Bash(git rm *.github*)',
+                    'Bash(git rm *db/schema.rb*)', 'Bash(gh pr edit *--base*)', 'Bash(gh pr edit *-B *)'].freeze
   CREDENTIAL_KEY = 'credential.https://github.com.helper'.freeze
   GEMSET = 'wod-tracker'.freeze
   MCP_SERVERS = { designer: 'mcp__figcraft', tester: 'mcp__playwright' }.freeze
@@ -51,6 +58,7 @@ module AgentSettings
 
   def self.apply_worker(permissions, role)
     permissions['deny'] += WORKER_DENY
+    permissions['deny'] += DEVELOPER_DENY if role == :developer
     permissions['allow'] += role_allow(role)
   end
 
@@ -58,6 +66,7 @@ module AgentSettings
   # `pdftotext *` prefix rule would also allow extra paths and `..`.
   def self.role_allow(role)
     case role
+    when :developer then DEVELOPER_ALLOW
     when :designer
       ['mcp__figcraft', 'Bash(script/agents/backup_design *)', 'Bash(script/agents/copy_screenshots design *)',
        'Bash(git switch -c design/*)', 'Bash(git push -u origin design/*)']

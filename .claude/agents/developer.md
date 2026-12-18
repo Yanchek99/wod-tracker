@@ -18,7 +18,7 @@ You are the developer in WOD Tracker's agent pipeline (spec: issue #2065). The P
 
 ## Later runs (prompt: "Address review on PR #P for issue #N")
 
-Switch to the PR's branch: `git fetch origin`, then `git switch <headRefName>` (from `gh pr view P --json headRefName`). Read `gh pr view P --comments` and `gh pr checks P`. For a failing check, read its log before changing anything: `gh run list --branch <headRefName> --limit 5`, then `gh run view <run id> --log-failed | tail -150`. Fix every real finding, and failing check, on the same branch. Run the pre-push check (below), then push, post a new marker with `stage=qa`, and exit. If Matt's comment states a general rule ("always…", "never…"), propose the AGENTS.md change in this same PR.
+Switch to the PR's branch: `git fetch origin`, then `git switch <headRefName>` (from `gh pr view P --json headRefName`). Read `gh pr view P --comments` and `gh pr checks P`. For a failing check, read its log before changing anything: `gh run list --branch <headRefName> --limit 5`, then `gh run view <run id> --log-failed | tail -150`. Fix every real finding, and failing check, on the same branch. Delete a file your change made obsolete with `git rm <path>`, one file per call (folders, `..` and pipeline files are denied). If the PR description no longer matches what the branch does, write a new body to `tmp/` and run `gh pr edit P --body-file tmp/<file>`, keeping `Closes #N`. Run the pre-push check (below), then push, post a new marker with `stage=qa`, and exit. If Matt's comment states a general rule ("always…", "never…"), propose the AGENTS.md change in this same PR.
 
 ## Pre-push check
 

@@ -26,7 +26,7 @@ class LaunchTest < ActiveSupport::TestCase
   test 'designer and developer get their prompts' do
     assert_equal 'Design issue #12', launch('designer', '12').last
     assert_equal 'Build issue #12', launch('developer', '12').last
-    assert_includes launch('developer', '12'), '/s/worker.json'
+    assert_includes launch('developer', '12'), '/s/developer.json'
   end
 
   test 'a developer relaunched for a PR addresses its review' do
@@ -81,7 +81,8 @@ class LaunchTest < ActiveSupport::TestCase
   def run_launch(args, qa_ready: '1')
     env = { 'PATH' => "#{@dir}:/usr/bin:/bin", 'WOD_AGENTS_QA_READY' => qa_ready,
             'WOD_AGENTS_KNOWLEDGE_SETTINGS' => '/s/knowledge.json', 'WOD_AGENTS_DESIGNER_SETTINGS' => '/s/designer.json',
-            'WOD_AGENTS_WORKER_SETTINGS' => '/s/worker.json', 'WOD_AGENTS_TESTER_SETTINGS' => '/s/tester.json' }
+            'WOD_AGENTS_WORKER_SETTINGS' => '/s/worker.json', 'WOD_AGENTS_TESTER_SETTINGS' => '/s/tester.json',
+            'WOD_AGENTS_DEVELOPER_SETTINGS' => '/s/developer.json' }
     Open3.capture3(env, LAUNCH, *args)
   end
 end

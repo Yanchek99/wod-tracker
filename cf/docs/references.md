@@ -18,7 +18,7 @@ Source:
 https://www.crossfit.com/pro-coach
 
 CrossFit's articles for coaches on programming, scaling, movement coaching and
-running a class. `script/agents/extract_guide pro-coach` saves every article in
+running a class. The pipeline's `extract_guide pro-coach` (in wod-tracker-agents) saves every article in
 `cf/docs/sources/pro-coach/` and writes one text file per article for searching.
 It builds the article list from `https://www.crossfit.com/pro-coach-sitemap.xml`
 and `https://www.crossfit.com/pro-coach/all`, because neither lists them all.

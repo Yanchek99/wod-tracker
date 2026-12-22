@@ -9,6 +9,8 @@
 .auth-passkey data-controller="passkey" data-passkey-options-url-value=options_passkey_session_path data-passkey-url-value=passkey_session_path data-passkey-cancelled-message-value="No passkey was used. If you haven't added one yet, log in with your password, then add a passkey under Edit User."
   button.auth-button.auth-button--secondary type="button" hidden=true data-passkey-target="supported" data-action="passkey#authenticate"
     | Log in with a passkey
-  .auth-alert.auth-alert--error hidden=true role="alert" data-passkey-target="error"
-    = icon(:alert_circle)
-    span data-passkey-target="errorMessage"
+  .auth-toasts hidden=true data-passkey-target="error"
+    .auth-toast role="alert"
+      .auth-alert.auth-alert--error
+        = icon(:alert_circle)
+        span data-passkey-target="errorMessage"

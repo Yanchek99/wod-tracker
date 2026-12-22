@@ -76,7 +76,7 @@ body.auth-page {
 
   @media (min-width: 768px) {
     width: 25rem;
-    padding: 2.5rem 0;
+    padding: 5rem 0;
   }
 }
 
@@ -320,7 +320,7 @@ select.auth-field-input {
   background: var(--auth-card);
 }
 
-// The passkey block's parts sit in the card's column; hidden ones take no gap.
+// The passkey button sits in the card's column (hidden, it takes no gap); its error toast floats.
 .auth-passkey {
   display: contents;
 }

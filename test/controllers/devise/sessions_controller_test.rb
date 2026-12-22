@@ -32,7 +32,7 @@ module Devise
         follow_redirect!
 
         assert_select 'h1.auth-title', 'Log in'
-        assert_select '.auth-toast', count: 0
+        assert_select '.auth-toasts:not([hidden])', count: 0
       end
     end
 
@@ -43,6 +43,14 @@ module Devise
       assert_select '[data-controller="passkey"][data-passkey-options-url-value=?][data-passkey-url-value=?]',
                     options_passkey_session_path, passkey_session_path
       assert_select 'button[data-action="passkey#authenticate"]', text: /Log in with a passkey/
+    end
+
+    test 'a passkey failure has a hidden error toast to show itself in' do
+      get new_user_session_url
+
+      toast = '.auth-passkey .auth-toasts[hidden][data-passkey-target="error"] .auth-toast[role=alert]'
+      assert_select "#{toast} .auth-alert--error span[data-passkey-target=\"errorMessage\"]"
+      assert_select '.auth-passkey .auth-alert', count: 1
     end
 
     test 'login page lets the password be shown or hidden' do
@@ -70,7 +78,7 @@ module Devise
 
       assert_response :unprocessable_entity
       assert_select '.auth-toast[role=alert] .auth-alert--error', 'Invalid email or password.'
-      assert_select '.auth-card .auth-toast', count: 0
+      assert_select '.auth-card .auth-toasts:not([hidden])', count: 0
       assert_select '.auth-field--error', count: 0
       assert_select 'input#user_email[value=?]', @user.email
       assert_select 'input#user_password[autofocus]'

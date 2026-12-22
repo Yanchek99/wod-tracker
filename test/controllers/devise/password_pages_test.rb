@@ -22,7 +22,7 @@ module Devise
         follow_redirect!
         assert_select '.auth-toast[role=alert] .auth-alert--notice svg'
         assert_select '.auth-toast', "If an account uses that email, you'll get a reset link in a few minutes."
-        assert_select '.auth-card .auth-alert:not([hidden])', count: 0
+        assert_select '.auth-card .auth-toasts:not([hidden]), .auth-card > .auth-alert', count: 0
       end
     end
 

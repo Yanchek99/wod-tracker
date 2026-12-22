@@ -27,6 +27,7 @@ Pipeline agents are the exception: their shells already run Ruby 4.0.9 and the g
 - Install JavaScript packages: `yarn install`
 - Start PostgreSQL: `docker compose up -d --wait` (one server shared by every worktree, so don't stop it or run `docker compose down`)
 - Set up a new database: `bin/rails db:setup`
+- Create a new worktree's own test database: `bin/rails db:test:prepare`
 - Update an existing database: `bin/rails db:migrate`
 - Run the app: `bin/dev` or `bin/rails server`
 - Build JavaScript: `yarn build`

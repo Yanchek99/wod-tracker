@@ -1,0 +1,23 @@
+# Local development database only. Rails itself runs outside Docker.
+# The names are fixed so every worktree shares one server.
+name: local-postgres
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: local-postgres
+    ports:
+      - "127.0.0.1:5432:5432" # no password, so only reachable from this machine
+    environment:
+      POSTGRES_USER: ${USER:-postgres} # config/database.yml connects as your OS user
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $$POSTGRES_USER -d postgres"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  data:
+    name: local-postgres-18

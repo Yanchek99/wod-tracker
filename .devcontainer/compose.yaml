@@ -1,0 +1,43 @@
+name: "wod_tracker"
+
+services:
+  rails-app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+
+    volumes:
+    - ..:/workspaces/wod-tracker:cached
+    # Keeps Linux packages apart from the ones installed on the host
+    - node-modules:/workspaces/wod-tracker/node_modules
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+
+    depends_on:
+      selenium:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+
+  selenium:
+    image: selenium/standalone-chromium
+    restart: unless-stopped
+    shm_size: 2gb
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    volumes:
+    - postgres-data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  node-modules:
+  postgres-data:

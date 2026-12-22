@@ -6,6 +6,13 @@ WOD Tracker
 
 An open source webapp to track your workout of the day capturing key points of data.
 
+## Dev Container
+The quickest setup. It needs only [Docker](https://www.docker.com) and [VS Code](https://code.visualstudio.com) with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
+- Open the repo in VS Code and run `Dev Containers: Reopen in Container`. The first build installs everything and prepares the database.
+- Run the commands below in the VS Code terminal, starting the server with `bin/dev`
+
+To run without a container, follow the steps below.
+
 ## System Requirements
 - [PostgreSQL](https://www.postgresql.org)
 - [Yarn](https://yarnpkg.com/en/)

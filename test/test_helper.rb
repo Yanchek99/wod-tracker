@@ -7,8 +7,9 @@ require 'rails/test_help'
 require 'webmock/minitest'
 require 'webauthn/fake_client'
 
-# Disable outbound HTTP in tests; localhost stays open for Capybara/Selenium.
-WebMock.disable_net_connect!(allow_localhost: true)
+# Disable outbound HTTP in tests; localhost stays open for Capybara/Selenium. In the dev container
+# those are the rails-app and selenium hosts instead.
+WebMock.disable_net_connect!(allow_localhost: true, allow: ['rails-app', ENV.fetch('SELENIUM_HOST', nil)].compact)
 
 module ActiveSupport
   class TestCase

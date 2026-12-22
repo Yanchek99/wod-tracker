@@ -1,12 +1,7 @@
 <% require_relative 'worktree_database' %>
 development: &default
   adapter: postgresql
-  host: <%= ENV.fetch("DB_HOST", "localhost") %>
-<%# DB_HOST is set by .devcontainer %>
-<% if ENV["DB_HOST"] %>
-  username: postgres
-  password: postgres
-<% end %>
+  host: localhost
   database: <%= WorktreeDatabase.name('wodtracker_development', Rails.root.to_s) %>
   encoding: utf8
   min_messages: warning

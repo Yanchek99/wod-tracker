@@ -2,17 +2,7 @@ require 'test_helper'
 require_relative 'support/capybara_chrome_reset_patch'
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  # Set by .devcontainer, where Chrome runs in its own container
-  if ENV['CAPYBARA_SERVER_PORT']
-    served_by host: 'rails-app', port: ENV['CAPYBARA_SERVER_PORT']
-
-    driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400], options: {
-      browser: :remote,
-      url: "http://#{ENV.fetch('SELENIUM_HOST')}:4444"
-    }
-  else
-    driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
-  end
+  driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
 
   def save_exercise_card(expected_summary)
     done_button = find_button('Done')

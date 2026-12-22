@@ -591,7 +591,8 @@ rope_climb = Movement.find_or_initialize_by(name: 'Rope Climb').tap do |movement
   movement.save!
 end
 row = Movement.find_or_initialize_by(name: 'Row').tap do |movement|
-  movement.assign_attributes(family: :monostructural, function_roles: { primary: [:horizontal_pull] }, equipment: :machine, skill_level: :basic, breakable: false)
+  movement.assign_attributes(family: :monostructural, function_roles: { primary: [:horizontal_pull] }, equipment: :machine,
+                             skill_level: :basic, breakable: false)
   movement.save!
 end
 run = Movement.find_or_initialize_by(name: 'Run').tap do |movement|
@@ -1377,7 +1378,6 @@ end
 ].each do |seed_file|
   seed_path = Rails.root.join('db/seeds', "#{seed_file}.rb")
   # Evaluate local seed files in this binding so movement locals are shared.
-  # rubocop:disable Security/Eval
+  # rubocop:disable-next Security/Eval
   eval(seed_path.read, binding, seed_path.to_s)
-  # rubocop:enable Security/Eval
 end

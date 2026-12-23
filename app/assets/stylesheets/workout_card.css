@@ -1,22 +1,19 @@
-// The workout card shared by the workout page, the Schedule and the program pages.
-
-.workout-card {
-  border: 1px solid $border-hairline;
-  border-radius: $radius-card;
-  background: #fff;
-}
+/* The workout card shared by the workout page, the Schedule and the program pages. */
 
 .workout-card {
   padding: 1.25rem;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: #fff;
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     padding: 1.6rem 1.9rem;
   }
 }
 
 .workout-program {
   margin-bottom: .1rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .875rem;
 
   a {
@@ -45,14 +42,17 @@
   .btn-icon {
     display: inline-flex;
     padding: .5rem;
-    color: #475569;
     line-height: 0;
+
+    &:not(:active) {
+      color: var(--color-ink-soft);
+    }
   }
 }
 
 .workout-posted {
   margin: 0 0 1rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .875rem;
 }
 
@@ -63,6 +63,8 @@
 
 .workout-exercises {
   margin: 0;
+  padding: 0;
+  list-style: none;
 
   li {
     padding: .25rem 0;
@@ -72,7 +74,7 @@
 
 .workout-time-cap {
   margin: .5rem 0 0;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
 }
 
 .workout-inline-notes {

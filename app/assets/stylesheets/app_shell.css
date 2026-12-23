@@ -1,12 +1,10 @@
-// Signed-in shell: left sidebar from md up, compact top bar + bottom tab bar on phones.
-$sidebar-width: 14.5rem;
-$tabbar-height: 3.5rem;
+/* Signed-in shell: left sidebar from md up, compact top bar + bottom tab bar on phones. */
 
 body.app-shell {
-  background: $surface-muted;
-  color: #0f172a;
+  background: var(--color-surface-muted);
+  color: var(--color-ink-strong);
   font-feature-settings: "cv11", "ss01";
-  padding-bottom: calc(#{$tabbar-height} + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--spacing-tabbar) + env(safe-area-inset-bottom));
 
   .icon {
     width: 1.1rem;
@@ -31,9 +29,9 @@ body.app-shell {
   align-items: center;
   gap: .75rem;
   padding: calc(.75rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
-  background: rgba(#fff, .92);
+  background: rgb(255 255 255 / 92%);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid $border-hairline;
+  border-bottom: 1px solid var(--color-hairline);
 }
 
 .app-topbar-title {
@@ -45,18 +43,18 @@ body.app-shell {
 
 .app-topbar-account {
   padding: .45rem;
-  border: 1px solid $border-hairline;
+  border: 1px solid var(--color-hairline);
   border-radius: .5rem;
   background: #fff;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   line-height: 0;
 }
 
 .app-content {
   padding: 1rem max(1rem, env(safe-area-inset-right)) 1.5rem max(1rem, env(safe-area-inset-left));
 
-  // Existing pages bring their own .container; let the shell own the width instead.
-  .container {
+  /* Existing pages bring their own .page-container; let the shell own the width instead. */
+  .page-container {
     max-width: none;
     padding-inline: 0;
   }
@@ -70,7 +68,7 @@ body.app-shell {
   z-index: 1030;
   display: flex;
   background: #fff;
-  border-top: 1px solid $border-hairline;
+  border-top: 1px solid var(--color-hairline);
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 
   a {
@@ -80,8 +78,8 @@ body.app-shell {
     align-items: center;
     justify-content: center;
     gap: .2rem;
-    height: $tabbar-height;
-    color: $text-muted-ui;
+    height: var(--spacing-tabbar);
+    color: var(--color-muted-ui);
     font-size: .6875rem;
     font-weight: 500;
     text-decoration: none;
@@ -92,20 +90,56 @@ body.app-shell {
     }
 
     &.active {
-      color: $brand-green;
+      color: var(--color-brand);
     }
   }
 }
 
+/* The menu hangs below the top bar's button, right-aligned; in the sidebar it opens above the user button. */
 .app-account-menu {
-  --bs-dropdown-border-color: #{$border-hairline};
-  --bs-dropdown-border-radius: #{$radius-card};
-  --bs-dropdown-link-active-bg: #{$surface-muted};
-  --bs-dropdown-link-active-color: inherit;
-  box-shadow: 0 .5rem 1.5rem rgba(#000, .06);
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  z-index: 1000;
+  min-width: 10rem;
+  margin: 0;
+  padding: .5rem 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 6%);
+  color: var(--color-ink);
+  font-size: 1rem;
+  list-style: none;
+
+  .app-user & {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 2px);
+    left: 0;
+  }
+
+  a {
+    display: block;
+    padding: .25rem 1rem;
+    color: var(--color-ink);
+    font-weight: 400;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus {
+      background: var(--color-surface-light);
+    }
+
+    &:active {
+      background: var(--color-surface-muted);
+      color: inherit;
+    }
+  }
 }
 
-@include media-breakpoint-up(md) {
+@media (width >= theme(--breakpoint-md)) {
   body.app-shell {
     padding-bottom: 0;
   }
@@ -119,20 +153,20 @@ body.app-shell {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 1030;
-    width: $sidebar-width;
+    width: var(--spacing-sidebar);
     display: flex;
     flex-direction: column;
     padding: 1rem .75rem 1rem max(.75rem, env(safe-area-inset-left));
-    background: #fafbfc;
-    border-right: 1px solid $border-hairline;
+    background: var(--color-surface-faint);
+    border-right: 1px solid var(--color-hairline);
   }
 
   .app-main {
-    margin-left: $sidebar-width;
+    margin-left: var(--spacing-sidebar);
   }
 
   .app-content {
-    max-width: $content-max-width;
+    max-width: var(--container-page);
     margin: 0 auto;
     padding: 1.75rem max(2rem, env(safe-area-inset-right)) 3rem 2rem;
   }
@@ -156,7 +190,7 @@ body.app-shell {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: .5rem;
-  background: $brand-green;
+  background: var(--color-brand);
   color: #fff;
   font-size: .875rem;
   font-weight: 600;
@@ -176,23 +210,23 @@ body.app-shell {
     padding: .5rem;
     margin-bottom: .125rem;
     border-radius: .5rem;
-    color: #475569;
+    color: var(--color-ink-soft);
     font-size: .875rem;
     font-weight: 500;
     text-decoration: none;
 
-    transition: background-color .15s $ease-out, color .15s $ease-out;
+    transition: background-color .15s var(--ease-out), color .15s var(--ease-out);
 
     &:hover {
-      background: #f1f3f5;
+      background: var(--color-surface-hover);
     }
 
     &.active {
       background: #eef0f3;
-      color: #0f172a;
+      color: var(--color-ink-strong);
 
       .icon {
-        color: $brand-green;
+        color: var(--color-brand);
       }
     }
   }
@@ -200,7 +234,7 @@ body.app-shell {
 
 .app-nav-label {
   padding: 1.5rem .5rem .5rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .75rem;
   font-weight: 500;
 }
@@ -208,7 +242,7 @@ body.app-shell {
 .app-user {
   margin-top: auto;
   padding-top: .75rem;
-  border-top: 1px solid $border-hairline;
+  border-top: 1px solid var(--color-hairline);
 }
 
 .app-user-button {
@@ -226,7 +260,7 @@ body.app-shell {
   text-align: left;
 
   &:hover {
-    background: #f1f3f5;
+    background: var(--color-surface-hover);
   }
 }
 
@@ -234,23 +268,23 @@ body.app-shell {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: #dcfce7;
-  color: $brand-green-hover;
+  background: var(--color-brand-tint);
+  color: var(--color-brand-hover);
   font-size: .75rem;
   font-weight: 500;
   line-height: 1.75rem;
   text-align: center;
 }
 
-// The workout builder's fixed toolbar must clear the tab bar on phones and the sidebar from md up.
+/* The workout builder's fixed toolbar must clear the tab bar on phones and the sidebar from md up. */
 body.app-shell .workout-builder-toolbar {
-  bottom: calc(#{$tabbar-height} + env(safe-area-inset-bottom));
+  bottom: calc(var(--spacing-tabbar) + env(safe-area-inset-bottom));
   padding-bottom: .5rem;
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     bottom: 0;
-    left: $sidebar-width;
-    width: calc(100% - #{$sidebar-width});
+    left: var(--spacing-sidebar);
+    width: calc(100% - var(--spacing-sidebar));
     padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
   }
 }
@@ -271,7 +305,7 @@ body.app-shell .workout-builder-toolbar {
 }
 
 .app-user-sub {
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .75rem;
   font-weight: 400;
 }

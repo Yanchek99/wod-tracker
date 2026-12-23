@@ -7,6 +7,18 @@ import { application } from "./application"
 import AuthBackdropController from "./auth_backdrop_controller"
 application.register("auth-backdrop", AuthBackdropController)
 
+import DialogController from "./dialog_controller"
+application.register("dialog", DialogController)
+
+import DisclosureController from "./disclosure_controller"
+application.register("disclosure", DisclosureController)
+
+import DismissibleController from "./dismissible_controller"
+application.register("dismissible", DismissibleController)
+
+import DropdownController from "./dropdown_controller"
+application.register("dropdown", DropdownController)
+
 import ExerciseCardController from "./exercise_card_controller"
 application.register("exercise-card", ExerciseCardController)
 

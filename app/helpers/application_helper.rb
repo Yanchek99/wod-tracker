@@ -1,7 +1,14 @@
 module ApplicationHelper
-  def flash_bootstrap_class_for(flash_type)
-    bootstrap_types = { success: 'alert-success', error: 'alert-danger', alert: 'alert-warning', notice: 'alert-info' }
-    bootstrap_types[flash_type.to_sym] || flash_type.to_s
+  def flash_class_for(flash_type)
+    classes = { success: 'alert-success', error: 'alert-danger', alert: 'alert-warning', notice: 'alert-info' }
+    classes[flash_type.to_sym] || flash_type.to_s
+  end
+
+  # The info button beside a field's label, which explains the field on hover or focus.
+  def help_tooltip(text)
+    actions = 'mouseenter->tooltip#show focus->tooltip#show mouseleave->tooltip#leave blur->tooltip#leave'
+    tag.button(tag.i(class: 'fa-solid fa-circle-info', aria: { hidden: true }), type: 'button', class: 'workout-form__help', aria: { label: text },
+                                                                                data: { controller: 'tooltip', tooltip_text_value: text, action: actions })
   end
 
   # Title for the phone top bar: a page's own content_for(:title), else its nav label, else the controller name.

@@ -1,0 +1,259 @@
+/* Form fields: the classes the Simple Form wrappers (config/initializers/simple_form_tailwind.rb) put on inputs. */
+
+:root {
+  --icon-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --icon-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --icon-valid: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1'/%3e%3c/svg%3e");
+  --icon-invalid: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+}
+
+.form-label {
+  margin-bottom: .5rem;
+}
+
+.form-text {
+  margin-top: .25rem;
+  color: var(--color-ink-muted);
+  font-size: .875em;
+}
+
+.form-control,
+.form-select {
+  display: block;
+  width: 100%;
+  padding: .375rem .75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: #fff;
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  appearance: none;
+  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+
+  &:focus {
+    border-color: var(--color-brand-focus);
+    outline: 0;
+    box-shadow: 0 0 0 .25rem var(--color-focus-ring);
+  }
+
+  &:disabled {
+    background-color: var(--color-surface-disabled);
+  }
+}
+
+.form-control {
+  background-clip: padding-box;
+
+  &::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  &::-webkit-date-and-time-value {
+    min-width: 85px;
+    height: 1.5em;
+    margin: 0;
+  }
+
+  &::-webkit-datetime-edit {
+    display: block;
+    padding: 0;
+  }
+
+  &[type="file"] {
+    overflow: hidden;
+
+    &:not(:disabled) {
+      cursor: pointer;
+    }
+  }
+
+  &::file-selector-button {
+    margin: -.375rem -.75rem;
+    margin-inline-end: .75rem;
+    padding: .375rem .75rem;
+    border: 0 solid var(--color-line);
+    border-inline-end-width: 1px;
+    background-color: var(--color-surface-light);
+    color: var(--color-ink);
+    pointer-events: none;
+    transition: background-color .15s ease-in-out;
+  }
+
+  &:hover:not(:disabled)::file-selector-button {
+    background-color: var(--color-surface-disabled);
+  }
+}
+
+textarea.form-control {
+  min-height: calc(1.5em + .75rem + 2px);
+}
+
+.form-select {
+  padding-right: 2.25rem;
+  background-image: var(--icon-chevron);
+  background-position: right .75rem center;
+  background-size: 16px 12px;
+  background-repeat: no-repeat;
+}
+
+.form-check {
+  min-height: 1.5rem;
+  margin-bottom: .125rem;
+  padding-left: 1.5em;
+}
+
+.form-check-input {
+  float: left;
+  width: 1em;
+  height: 1em;
+  margin-top: .25em;
+  margin-left: -1.5em;
+  border: 1px solid var(--color-line);
+  border-radius: .25em;
+  background: #fff center / contain no-repeat;
+  vertical-align: top;
+  appearance: none;
+  print-color-adjust: exact;
+
+  &:active {
+    filter: brightness(90%);
+  }
+
+  &:focus {
+    border-color: var(--color-brand-focus);
+    outline: 0;
+    box-shadow: 0 0 0 .25rem var(--color-focus-ring);
+  }
+
+  &:checked {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+    background-image: var(--icon-check);
+  }
+}
+
+/* Validation */
+.invalid-feedback {
+  display: none;
+  width: 100%;
+  margin-top: .25rem;
+  color: var(--color-danger);
+  font-size: .875em;
+
+  .is-invalid ~ & {
+    display: block;
+  }
+}
+
+.is-valid {
+  --validation-color: var(--color-success);
+  --validation-icon: var(--icon-valid);
+}
+
+.is-invalid {
+  --validation-color: var(--color-danger);
+  --validation-icon: var(--icon-invalid);
+}
+
+:is(.form-control, .form-select, .form-check-input):is(.is-valid, .is-invalid) {
+  border-color: var(--validation-color);
+
+  &:focus {
+    border-color: var(--validation-color);
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--validation-color) 25%, transparent);
+  }
+}
+
+.form-control:is(.is-valid, .is-invalid) {
+  padding-right: calc(1.5em + .75rem);
+  background-image: var(--validation-icon);
+  background-position: right calc(.375em + .1875rem) center;
+  background-size: calc(.75em + .375rem) calc(.75em + .375rem);
+  background-repeat: no-repeat;
+}
+
+textarea.form-control:is(.is-valid, .is-invalid) {
+  background-position: top calc(.375em + .1875rem) right calc(.375em + .1875rem);
+}
+
+.form-select:is(.is-valid, .is-invalid) {
+  padding-right: 4.125rem;
+  background-image: var(--icon-chevron), var(--validation-icon);
+  background-position: right .75rem center, center right 2.25rem;
+  background-size: 16px 12px, calc(.75em + .375rem) calc(.75em + .375rem);
+}
+
+.form-check-input:is(.is-valid, .is-invalid) {
+  &:checked {
+    background-color: var(--validation-color);
+  }
+
+  ~ .form-check-label {
+    color: var(--validation-color);
+  }
+}
+
+/* A field with a unit or button joined to it */
+.input-group {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  width: 100%;
+
+  > :is(.form-control, .form-select) {
+    position: relative;
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+
+    &:focus {
+      z-index: 5;
+    }
+  }
+
+  .btn {
+    position: relative;
+    z-index: 2;
+
+    &:focus {
+      z-index: 5;
+    }
+  }
+
+  > :not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  > :not(:first-child) {
+    margin-left: -1px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+.input-group-text {
+  display: flex;
+  align-items: center;
+  padding: .375rem .75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-light);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-control,
+  .form-select,
+  .form-control::file-selector-button {
+    transition: none;
+  }
+}

@@ -7,13 +7,13 @@ class TurboConventionsTest < ActionDispatch::IntegrationTest
     sign_in users(:mathew)
   end
 
-  test 'application layout uses turbo and bootstrap attributes' do
+  test 'application layout uses turbo attributes and the dropdown controller' do
     get workouts_url
 
     assert_response :success
     assert_select 'link[data-turbo-track="reload"]'
     assert_select 'script[data-turbo-track="reload"]'
-    assert_select 'button[data-bs-toggle="dropdown"]'
+    assert_select '[data-controller="dropdown"] button[aria-expanded="false"]'
     assert_select 'a[href=?][data-turbo-method="delete"]', destroy_user_session_path
   end
 

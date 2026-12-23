@@ -1,0 +1,69 @@
+/* The app's design tokens. Each value is defined here once: views use them as utilities (text-brand, rounded-card,
+   md:...) and the stylesheets as variables (var(--color-brand)). */
+@theme static {
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* Brand */
+  --color-brand: #15803d;
+  --color-brand-dark: #052e16;
+  --color-brand-hover: #166534;
+  --color-brand-active: #14532d;
+  --color-brand-emphasis: #083318;
+  --color-brand-subtle: #d0e6d8;
+  --color-brand-line: #a1ccb1;
+  --color-brand-focus: #8ac09e;
+  --color-focus-ring: color-mix(in srgb, var(--color-brand) 25%, transparent);
+  --color-brand-tint: #dcfce7;
+  --color-link-hover: #116631;
+
+  /* Text, lines and surfaces */
+  --color-ink: #212529;
+  --color-ink-muted: rgb(33 37 41 / 75%);
+  --color-ink-strong: #0f172a;
+  --color-ink-soft: #475569;
+  --color-muted-ui: #64748b;
+  --color-line: #dee2e6;
+  --color-line-translucent: rgb(0 0 0 / 17.5%);
+  --color-hairline: #e8ebef;
+  --color-surface-faint: #fafbfc;
+  --color-surface-hover: #f1f3f5;
+  --color-surface-chip: #f1f5f9;
+  --color-surface-muted: #f6f7f8;
+  --color-surface-light: #f8f9fa;
+  --color-surface-disabled: #e9ecef;
+
+  /* Status */
+  --color-neutral: #6c757d;
+  --color-success: #198754;
+  --color-success-emphasis: #0a3622;
+  --color-success-subtle: #d1e7dd;
+  --color-success-line: #a3cfbb;
+  --color-info-emphasis: #055160;
+  --color-info-subtle: #cff4fc;
+  --color-info-line: #9eeaf9;
+  --color-warning-emphasis: #664d03;
+  --color-warning-subtle: #fff3cd;
+  --color-warning-line: #ffe69c;
+  --color-danger: #dc3545;
+  --color-danger-emphasis: #58151c;
+  --color-danger-subtle: #f8d7da;
+  --color-danger-line: #f1aeb5;
+
+  --radius-sm: .25rem;
+  --radius-md: .375rem;
+  --radius-lg: .5rem;
+  --radius-card: .75rem;
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+
+  --container-page: 78rem; /* the signed-in content column; the page header bar follows the same width */
+  --spacing-sidebar: 14.5rem;
+  --spacing-tabbar: 3.5rem;
+}

@@ -15,7 +15,7 @@ class LogRecordingFormTest < ApplicationSystemTestCase
     visit workout_url(workouts(:fran))
     click_on 'Log'
 
-    pullup_card = all('.card.mb-3')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
+    pullup_card = all('.card.mb-4')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
 
     assert_no_selector "input[name$='[duration_seconds]']", visible: :visible
     within pullup_card do
@@ -39,7 +39,7 @@ class LogRecordingFormTest < ApplicationSystemTestCase
     visit workout_url(workouts(:fran))
     click_on 'Log'
 
-    thruster_card = first('.card.mb-3') # Thruster: reps only -- see test/fixtures/exercises.yml
+    thruster_card = first('.card.mb-4') # Thruster: reps only -- see test/fixtures/exercises.yml
 
     within thruster_card do
       fill_in 'Set breakdown', with: '21,15,9'
@@ -52,7 +52,7 @@ class LogRecordingFormTest < ApplicationSystemTestCase
     visit workout_url(workouts(:fran))
     click_on 'Log'
 
-    pullup_card = all('.card.mb-3')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
+    pullup_card = all('.card.mb-4')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
 
     assert_no_selector "input[name$='[duration_seconds]']", visible: :visible
     within pullup_card do
@@ -67,7 +67,7 @@ class LogRecordingFormTest < ApplicationSystemTestCase
     visit workout_url(workouts(:fran))
     click_on 'Log'
 
-    pullup_card = all('.card.mb-3')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
+    pullup_card = all('.card.mb-4')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
     within pullup_card do
       click_on 'Edit'
     end

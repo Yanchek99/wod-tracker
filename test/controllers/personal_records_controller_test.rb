@@ -28,7 +28,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'gymnastics')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Pull Up', count: 2
+    assert_select '.font-semibold', text: 'Pull Up', count: 2
   end
 
   test 'gymnastics renders a flat list without expand buttons' do
@@ -38,7 +38,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'gymnastics')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Pull Up'
+    assert_select '.font-semibold', text: 'Pull Up'
     assert_select 'main.app-content button', count: 0
   end
 
@@ -62,7 +62,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'gymnastics')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Pull Up', count: 0
+    assert_select '.font-semibold', text: 'Pull Up', count: 0
   end
 
   test 'gymnastics includes a reps<=1 record with no captured set breakdown' do
@@ -73,7 +73,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'gymnastics')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Pull Up', count: 1
+    assert_select '.font-semibold', text: 'Pull Up', count: 1
   end
 
   test 'gymnastics shows an empty state when the user has no gymnastics PRs' do
@@ -91,7 +91,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'gymnastics')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 0
+    assert_select '.font-semibold', text: 'Back Squat', count: 0
   end
 
   test 'repeated_workouts shows the best score per workout, one row per workout' do
@@ -102,7 +102,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get repeated_workouts_user_personal_records_url(users(:mathew))
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Fran', count: 1
+    assert_select '.font-semibold', text: 'Fran', count: 1
     assert_select 'a[href=?]', log_path(fast)
   end
 
@@ -110,7 +110,7 @@ class PersonalRecordsControllerTest < ActionDispatch::IntegrationTest
     get repeated_workouts_user_personal_records_url(users(:mathew))
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Murph', count: 0
+    assert_select '.font-semibold', text: 'Murph', count: 0
   end
 
   test 'repeated_workouts shows an empty state when the user has no repeated workouts' do

@@ -21,7 +21,7 @@
         - if calculated && !tag_once
           =< render 'workouts/stimulus_calculated_tag'
     - if movement_lines.any?
-      ul.stimulus-movements.list-unstyled.mb-1
+      ul.stimulus-movements.list-none.pl-0.mb-1
         - movement_lines.each do |name, parts|
           li
             = name

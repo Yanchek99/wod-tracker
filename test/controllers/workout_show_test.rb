@@ -45,7 +45,7 @@ class WorkoutShowTest < ActionDispatch::IntegrationTest
   test 'name row has labelled Schedule and Edit icon buttons' do
     get workout_url(@workout)
 
-    assert_select ".workout-card [aria-label='Schedule'][data-bs-target='#scheduleModal']"
+    assert_select ".workout-card [aria-label='Schedule'][data-action='dialog#open']"
     assert_select ".workout-card a[aria-label='Edit'][href='#{edit_workout_path(@workout)}']"
     assert_select '#scheduleModal'
   end

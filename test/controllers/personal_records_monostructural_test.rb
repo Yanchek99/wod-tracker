@@ -15,7 +15,7 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'monostructural')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Row', count: 1
+    assert_select '.font-semibold', text: 'Row', count: 1
   end
 
   test 'monostructural shows both the distance and the time for a bare distance/duration record' do
@@ -26,7 +26,7 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'monostructural')
 
     assert_response :success
-    assert_select '.text-muted', text: /5000m/
+    assert_select '.text-ink-muted', text: /5000m/
     assert_select 'a', text: '20:00'
   end
 
@@ -38,7 +38,7 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'monostructural')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Pull Up', count: 0
+    assert_select '.font-semibold', text: 'Pull Up', count: 0
   end
 
   test 'monostructural groups a movement\'s distance/time PRs and headlines the most recently logged one' do
@@ -51,8 +51,8 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'monostructural')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Row', count: 1
-    assert_select 'button .text-muted', text: /500m/
+    assert_select '.font-semibold', text: 'Row', count: 1
+    assert_select 'button .text-ink-muted', text: /500m/
   end
 
   test 'monostructural expands to show every distance in ascending order, regardless of headline' do
@@ -66,7 +66,7 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     details = response.parsed_body.at_css('[data-rep-max-row-target="details"]')
-    distances = details.css('.d-flex').map { |row_element| row_element.at_css('span').text[/\d+/].to_i }
+    distances = details.css('.flex').map { |row_element| row_element.at_css('span').text[/\d+/].to_i }
     assert_equal [500, 2000, 5000], distances
   end
 
@@ -78,7 +78,7 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'monostructural')
 
     assert_response :success
-    assert_select '[hidden]', count: 0
+    assert_select '.list-group [hidden]', count: 0
   end
 
   test 'monostructural keeps a non-distance/time record (e.g. calorie-based) in the flat list' do
@@ -90,7 +90,7 @@ class PersonalRecordsMonostructuralTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select '[data-controller="rep-max-row"]', count: 0
-    assert_select '.fw-semibold', text: 'Row', count: 1
+    assert_select '.font-semibold', text: 'Row', count: 1
   end
 
   test 'monostructural shows an empty state when the user has no monostructural PRs' do

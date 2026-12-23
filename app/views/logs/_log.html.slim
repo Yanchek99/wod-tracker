@@ -1,8 +1,9 @@
-.card.mb-2.position-relative
-  .card-body.d-flex.justify-content-between.align-items-start.py-2
+.card.mb-2
+  .card-body.flex.justify-between.items-start.py-2
     div
-      = link_to log.workout.name, log.workout, class: 'fw-semibold text-decoration-none position-relative', style: 'z-index: 1', data: { turbo_frame: '_top' }
-      .text-muted.small = local_time log.created_at, '%b %-d, %Y'
-    .text-end.ms-3
-      .fw-semibold = log_score_msg(log)
-      = link_to 'View log', log_path(log), class: 'stretched-link', 'aria-label': "View #{log.workout.name} log", data: { turbo_frame: '_top' }
+      = link_to log.workout.name, log.workout, class: 'relative z-1 font-semibold no-underline', data: { turbo_frame: '_top' }
+      div class="text-ink-muted text-[.875em]" = local_time log.created_at, '%b %-d, %Y'
+    .text-right.ml-4
+      .font-semibold = log_score_msg(log)
+      / The link's ::after covers the whole card, so a click anywhere on it opens the log.
+      = link_to 'View log', log_path(log), class: 'after:absolute after:inset-0 after:z-1', 'aria-label': "View #{log.workout.name} log", data: { turbo_frame: '_top' }

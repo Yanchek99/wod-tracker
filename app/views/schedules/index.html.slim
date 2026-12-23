@@ -23,23 +23,23 @@
     .workout-show-main
       = render(layout: 'workouts/card', locals: { workout: workout, program: selected_schedule.program }) { '' }
       = link_to new_workout_log_path(workout), class: 'btn btn-primary workout-log-button' do
-        = icon(:plus, class: 'me-1')
+        = icon(:plus, class: 'mr-1')
         | Log workout
     .workout-show-side
       - if history
         aside.workout-history
           .panel-label Your history with #{workout.name}
           .stat
-            span.text-muted Last result
+            span.text-ink-muted Last result
             b #{logged_result_msg(history.last_log)} · #{local_time(history.last_log.created_at, '%b %-d')}
           - if history.best_log
             .stat
-              span.text-muted Best
+              span.text-ink-muted Best
               b
                 | #{logged_result_msg(history.best_log)} 
                 span.chip.chip-pr PR
           .stat
-            span.text-muted Times logged
+            span.text-ink-muted Times logged
             b = history.count
       = render 'workouts/stimulus_panel', workout: workout
       = render 'workouts/notes_panel', workout: workout

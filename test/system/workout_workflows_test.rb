@@ -84,7 +84,7 @@ class WorkoutWorkflowsTest < ApplicationSystemTestCase
     subscriptions(:one).update!(role: :owner)
     visit workout_url(workouts(:murph))
 
-    find('[data-bs-target="#scheduleModal"]').click
+    find('button[aria-label=Schedule]').click
 
     within '#scheduleModal' do
       select 'Crossfit', from: 'Program'
@@ -132,7 +132,7 @@ class WorkoutWorkflowsTest < ApplicationSystemTestCase
   private
 
   def amrap_recording_values
-    all('.card.mb-3').map do |movement_log|
+    all('.card.mb-4').map do |movement_log|
       # Only the prescribed dimension(s) render by default; read the one the prescription populated.
       movement_log.all('.recording-value').map(&:value).compact_blank.first
     end

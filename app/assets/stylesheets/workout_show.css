@@ -1,6 +1,6 @@
-// The Workout show page: a name card with the Log button, and a side column of results and collapsible panels.
-// On phones everything stacks in one column ordered card, Notes, Intended stimulus, Log, results; from md up the
-// wrappers become the two columns.
+/* The Workout show page: a name card with the Log button, and a side column of results and collapsible panels.
+   On phones everything stacks in one column ordered card, Notes, Intended stimulus, Log, results; from md up the
+   wrappers become the two columns. */
 
 .workout-show {
   display: flex;
@@ -17,30 +17,35 @@
 .workout-notes { order: 2; }
 .workout-stimulus { order: 3; }
 
-// A derived or predicted stimulus value: same list as CrossFit's own values, with a quiet tag.
+/* A derived or predicted stimulus value: same list as CrossFit's own values, with a quiet tag. */
 .stimulus-calculated {
+  display: inline-block;
   padding: .1rem .4rem;
-  border: 1px dashed $border-hairline;
-  color: $text-muted-ui;
+  border: 1px dashed var(--color-hairline);
+  border-radius: var(--radius-md);
+  color: var(--color-muted-ui);
   background: transparent;
   font-size: .7rem;
   font-weight: 500;
+  line-height: 1;
+  text-align: center;
   vertical-align: middle;
+  white-space: nowrap;
 }
 .workout-log-button { order: 4; }
 .workout-results,
 .workout-history { order: 5; }
 
 .workout-panel {
-  border: 1px solid $border-hairline;
-  border-radius: $radius-card;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 
 .workout-log-button {
   width: 100%;
   padding: .75rem 1.25rem;
-  border-radius: $radius-card;
+  border-radius: var(--radius-card);
   font-weight: 600;
 }
 
@@ -64,19 +69,19 @@
   text-decoration: none;
 
   &:hover {
-    background: $surface-muted;
+    background: var(--color-surface-muted);
   }
 
   .icon {
     width: .9rem;
     height: .9rem;
-    color: $text-muted-ui;
+    color: var(--color-muted-ui);
   }
 }
 
 .workout-result-date {
   margin-left: auto;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .875rem;
 }
 
@@ -104,8 +109,8 @@
 .workout-collapsible-chevron {
   width: 1rem;
   height: 1rem;
-  color: $text-muted-ui;
-  transition: transform .15s $ease-out;
+  color: var(--color-muted-ui);
+  transition: transform .15s var(--ease-out);
   transform-origin: center;
 }
 
@@ -113,13 +118,13 @@
   transform: rotate(-90deg);
 }
 
-// The one-line preview only shows while the panel is collapsed.
+/* The one-line preview only shows while the panel is collapsed. */
 .workout-collapsible-preview {
   display: none;
   flex: 0 0 100%;
   margin-top: .25rem;
   overflow: hidden;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -137,7 +142,7 @@
   }
 }
 
-@include media-breakpoint-up(md) {
+@media (width >= theme(--breakpoint-md)) {
   .workout-show {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 18rem;
@@ -161,7 +166,7 @@
     order: 0;
   }
 
-  // Intended stimulus is always open here, so it needs no chevron or click target.
+  /* Intended stimulus is always open here, so it needs no chevron or click target. */
   .workout-stimulus .workout-collapsible-chevron,
   .workout-stimulus .workout-collapsible-preview {
     display: none;

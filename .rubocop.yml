@@ -15,7 +15,6 @@ AllCops:
     - tmp/**/*
     - bin/**/*
     - node_modules/**/*
-    - config/initializers/simple_form_bootstrap.rb
   NewCops: enable
   ExtraDetails: true
   TargetRubyVersion: 3.4

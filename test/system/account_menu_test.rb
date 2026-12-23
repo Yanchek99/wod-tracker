@@ -37,6 +37,16 @@ class AccountMenuTest < ApplicationSystemTestCase
     assert_match(/Mathew Fraser/, focused_text)
   end
 
+  # Safari doesn't focus a button that is clicked, and the menu's keys only work with focus inside it.
+  test 'focuses its button when a click does not' do
+    execute_script('arguments[0].click()', menu_button)
+
+    assert_match(/Mathew Fraser/, focused_text)
+    send_keys :escape
+
+    assert_menu_closed
+  end
+
   test 'arrow down on the button opens the menu, and tabbing out closes it' do
     menu_button.send_keys :down
 

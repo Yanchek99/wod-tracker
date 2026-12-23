@@ -18,6 +18,7 @@ export default class extends Controller {
   }
 
   toggle() {
+    this.buttonTarget.focus() // Safari doesn't focus a clicked button, and the menu's keys need focus inside it
     this.set(this.menuTarget.hidden)
   }
 

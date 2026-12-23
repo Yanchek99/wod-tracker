@@ -12,8 +12,13 @@ module WodTracker
     config.load_defaults 8.1
 
     # CSS is compiled ahead of time into app/assets/builds, so Sprockets should
-    # serve it directly instead of reparsing it through SassC.
+    # serve it directly instead of reparsing it through Sass.
     config.assets.css_compressor = nil
+
+    # Sass only compiles RailsAdmin's stylesheet. Its deprecation warnings are about
+    # the gem's own SCSS, which the app can't change.
+    config.sass.quiet_deps = true
+    config.sass.silence_deprecations = ['import']
 
     config.active_storage.variant_processor = :disabled
 

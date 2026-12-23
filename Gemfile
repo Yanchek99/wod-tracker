@@ -48,8 +48,8 @@ gem 'tzinfo-data', platforms: [:windows, :jruby]
 
 # Use Active Storage variant
 # gem 'image_processing', '~> 1.2'
+gem 'dartsass-sprockets' # Compiles RailsAdmin's SCSS
 gem 'rails_admin', '~> 3.3'
-gem 'sassc-rails' # Requred by rails_admin
 
 gem 'cancancan'
 gem 'devise'

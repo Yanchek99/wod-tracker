@@ -126,6 +126,12 @@ GEM
     cssbundling-rails (1.4.3)
       railties (>= 6.0.0)
     csv (3.3.8)
+    dartsass-sprockets (3.2.1)
+      railties (>= 4.0.0)
+      sassc-embedded (~> 1.80.1)
+      sprockets (> 3.0)
+      sprockets-rails
+      tilt
     date (3.7.1)
     devise (5.0.4)
       bcrypt (~> 3.0)
@@ -139,12 +145,15 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
-    ffi (1.15.5)
     fugit (1.14.0)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
     globalid (1.5.0)
       activesupport (>= 6.1)
+    google-protobuf (4.37.1-x86_64-darwin)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-x86_64-linux-gnu)
+      rake (~> 13.3)
     hashdiff (2.0.0)
     httparty (0.25.1)
       csv
@@ -194,7 +203,6 @@ GEM
     marcel (1.2.1)
     matrix (0.4.2)
     mini_mime (1.1.5)
-    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -212,9 +220,6 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7)
-      mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
     nokogiri (1.19.7-x86_64-darwin)
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
@@ -342,14 +347,12 @@ GEM
     rubyzip (3.7.1)
     safety_net_attestation (0.5.0)
       jwt (>= 2.0, < 4.0)
-    sassc (2.4.0)
-      ffi (~> 1.9)
-    sassc-rails (2.1.2)
-      railties (>= 4.0.0)
-      sassc (>= 2.0)
-      sprockets (> 3.0)
-      sprockets-rails
-      tilt
+    sass-embedded (1.109.0-x86_64-darwin)
+      google-protobuf (~> 4.31)
+    sass-embedded (1.109.0-x86_64-linux-gnu)
+      google-protobuf (~> 4.31)
+    sassc-embedded (1.80.10)
+      sass-embedded (~> 1.80)
     securerandom (0.4.1)
     selenium-webdriver (4.55.0)
       base64 (~> 0.2)
@@ -440,6 +443,7 @@ DEPENDENCIES
   cancancan
   capybara
   cssbundling-rails
+  dartsass-sprockets
   devise
   jbuilder (~> 2.15)
   jsbundling-rails
@@ -455,7 +459,6 @@ DEPENDENCIES
   rubocop-capybara
   rubocop-performance
   rubocop-rails
-  sassc-rails
   selenium-webdriver
   simple_form
   simplecov (= 1.3.2)

@@ -12,16 +12,33 @@ Use this document as the authoritative reference.
 Source:
 https://library.crossfit.com/free/pdf/CFJ_English_L2_TrainingGuide.pdf
 
-## CrossFit Programming Basics Articles
+## CrossFit Pro Coach Articles
 
-Sources:
+Source:
+https://www.crossfit.com/pro-coach
+
+CrossFit's articles for coaches on programming, scaling, movement coaching and
+running a class. The pipeline's `extract_guide pro-coach` (in wod-tracker-agents) saves every article in
+`cf/docs/sources/pro-coach/` and writes one text file per article for searching.
+It builds the article list from `https://www.crossfit.com/pro-coach-sitemap.xml`
+and `https://www.crossfit.com/pro-coach/all`, because neither lists them all.
+
+Among them, Programming Basics parts 1 and 2 are the practical references for
+workout-level programming, variance variables, intensity-preserving workout
+traits, look-back planning, template development, targeted blocks, and
+benchmark-based evaluation:
 
 - https://www.crossfit.com/pro-coach/programming-basics-part-1
 - https://www.crossfit.com/pro-coach/programming-basics-part-2
 
-Use these as practical coaching references for workout-level programming,
-variance variables, intensity-preserving workout traits, look-back planning,
-template development, targeted blocks, and benchmark-based evaluation.
+## A Theoretical Template for CrossFit's Programming
+
+Source:
+https://library.crossfit.com/free/pdf/06_03_CF_Template.pdf
+
+Part 2 of Programming Basics links to this CrossFit Journal article for its
+template discussion. Use it as the source for the 3-on/1-off template and its
+modal (M, G, W) day patterns.
 
 ## CrossFit Hero Workouts
 

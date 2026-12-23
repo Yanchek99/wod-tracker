@@ -45,7 +45,6 @@ jobs:
       - name: Adjust inotify listeners for Listen
         run: |
           sudo sysctl fs.inotify.max_user_watches=524288
-          sudo sysctl -p
 
       # Install Ruby
       - uses: ruby/setup-ruby@v1

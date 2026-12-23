@@ -178,7 +178,8 @@ textarea.form-control:is(.is-valid, .is-invalid) {
   background-position: top calc(.375em + .1875rem) right calc(.375em + .1875rem);
 }
 
-.form-select:is(.is-valid, .is-invalid) {
+/* :not() adds specificity, so a screen's own padding (the auth card's) can't put the text under the icon. */
+.form-select:is(.is-valid, .is-invalid):not([multiple]) {
   padding-right: 4.125rem;
   background-image: var(--icon-chevron), var(--validation-icon);
   background-position: right .75rem center, center right 2.25rem;

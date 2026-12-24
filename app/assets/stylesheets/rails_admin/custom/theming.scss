@@ -1,8 +1,0 @@
-// RailsAdmin imports this file after its own theme.
-
-// Its `top` for the navbar avatar uses a variable inside calc() without interpolation. The old
-// compiler left that unresolved, so browsers ignored it. Dart Sass resolves it and would move
-// the avatar, so reset it.
-body.rails_admin .navbar .edit_user_root_link img {
-  top: auto;
-}

@@ -6,8 +6,8 @@ ruby '4.0.9'
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails', '~> 8.1.4'
 
-# The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
-gem 'sprockets-rails'
+# Asset pipeline [https://github.com/rails/propshaft]
+gem 'propshaft'
 
 # Use postgresql as the database for Active Record
 gem 'pg'
@@ -48,8 +48,7 @@ gem 'tzinfo-data', platforms: [:windows, :jruby]
 
 # Use Active Storage variant
 # gem 'image_processing', '~> 1.2'
-gem 'dartsass-sprockets' # Compiles RailsAdmin's SCSS
-gem 'rails_admin', '~> 3.3'
+gem 'rails_admin', '~> 4.0.0.rc2'
 
 gem 'cancancan'
 gem 'devise'

@@ -1,20 +1,28 @@
 require 'test_helper'
 
-# RailsAdmin's stylesheet is SCSS from its gem, so the app compiles it with Dart Sass.
-class AdminStylesheetTest < ActiveSupport::TestCase
-  test 'compiles without the unmaintained sassc library' do
-    css = Rails.application.assets['rails_admin/application.css'].source
+# RailsAdmin ships its stylesheet and script prebuilt, and Propshaft serves them as they are.
+class AdminStylesheetTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
 
-    assert_includes css, '.navbar'
-    assert_not Gem.loaded_specs.key?('sassc'), 'sassc is still in the bundle'
+  test 'admin pages load the assets that ship with RailsAdmin, through Propshaft' do
+    users(:brooke).update!(role: :admin)
+    sign_in users(:brooke)
+
+    get rails_admin.dashboard_path
+
+    assert_response :success
+    stylesheet = css_select('link[rel=stylesheet][href*="rails_admin"]').first['href']
+    script = css_select('script[src*="rails_admin"]').first['src']
+
+    get stylesheet
+    assert_response :success
+    assert_includes response.body, '.navbar'
+
+    get script
+    assert_response :success
   end
 
-  # RailsAdmin's own `top` for the avatar never applied under sassc, which left its variable
-  # unresolved. Dart Sass resolves it, so the app resets it to keep the avatar where it was.
-  test 'keeps the navbar avatar where it was' do
-    css = Rails.application.assets['rails_admin/application.css'].source
-    tops = css.scan(/\.edit_user_root_link img\s*\{[^}]*?\btop:\s*([^;}]+)/).flatten
-
-    assert_equal 'auto', tops.last&.strip
+  test 'the app has no Sass compiler' do
+    assert_empty Gem.loaded_specs.keys.grep(/sass|sprockets/)
   end
 end

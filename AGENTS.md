@@ -10,7 +10,7 @@ WOD Tracker is a Ruby on Rails app for tracking CrossFit workouts, logs, movemen
 - Node 24.x
 - Yarn 1.22.22
 - Minitest with fixtures and Selenium system tests
-- Hotwire Turbo, Stimulus, Slim, Tailwind CSS, Sprockets
+- Hotwire Turbo, Stimulus, Slim, Tailwind CSS, Propshaft
 - Devise, CanCanCan, RailsAdmin, Simple Form, Kaminari
 
 ## Setup And Commands

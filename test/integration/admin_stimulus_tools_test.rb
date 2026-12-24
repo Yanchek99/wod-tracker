@@ -18,8 +18,6 @@ class AdminStimulusToolsTest < ActionDispatch::IntegrationTest
     get rails_admin.stimulus_tools_path(model_name: 'workout')
     assert_response :success
     assert_select 'form[method=post]'
-    # The form renders its result in place, which Turbo drops for a non-redirect form response.
-    assert_select 'form[method=post][data-turbo=false]'
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -32,7 +30,8 @@ class AdminStimulusToolsTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_response :success
+    # Turbo only renders a form response in place when its status is an error one.
+    assert_response :unprocessable_content
     assert_match(/would get new calculated values/, response.body)
   end
 
@@ -71,7 +70,7 @@ class AdminStimulusToolsTest < ActionDispatch::IntegrationTest
       post rails_admin.stimulus_tools_path(model_name: 'workout'), params: { step: 'accuracy' }
     end
 
-    assert_response :success
+    assert_response :unprocessable_content
     assert_match(/claimed workout\(s\) matched/, response.body)
   end
 

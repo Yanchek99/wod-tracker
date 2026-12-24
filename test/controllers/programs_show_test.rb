@@ -23,7 +23,7 @@ class ProgramsShowTest < ActionDispatch::IntegrationTest
   test 'the Log workout button sits inside the workout card at every width, not under it' do
     get program_url(programs(:crossfit))
 
-    assert_select '.workout-card a.schedule-log:not(.d-md-none)', minimum: 1
+    assert_select '.workout-card a.schedule-log:not([class*="hidden"])', minimum: 1
     assert_select '.schedule-log-desktop', count: 0
   end
 

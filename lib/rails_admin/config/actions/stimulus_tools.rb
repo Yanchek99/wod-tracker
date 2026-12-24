@@ -20,7 +20,8 @@ module RailsAdmin
             @tools = StimulusToolsForm.new(params)
             if request.get? || @tools.renders_in_place?
               @summary = @tools.dry_run_summary if request.post?
-              render @action.template_name
+              # Turbo only renders a form response in place when its status is an error one.
+              render @action.template_name, status: request.post? ? :unprocessable_content : :ok
             else
               flash[:success] = @tools.run
               redirect_to index_path

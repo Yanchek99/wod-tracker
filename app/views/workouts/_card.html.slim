@@ -11,7 +11,7 @@ article.workout-card
     - if local_assigns.fetch(:actions, false)
       .workout-actions
         - if can? :create, Schedule
-          button.btn.btn-outline-secondary.btn-icon type="button" aria-label="Schedule" title="Schedule" data-bs-toggle="modal" data-bs-target="#scheduleModal"
+          button.btn.btn-outline-secondary.btn-icon type="button" aria-label="Schedule" title="Schedule" data-action="dialog#open"
             = icon(:calendar)
         = link_to edit_workout_path(workout), class: 'btn btn-outline-secondary btn-icon', 'aria-label': 'Edit', title: 'Edit' do
           = icon(:pencil)
@@ -24,7 +24,7 @@ article.workout-card
     - if workout.team?
       = "#{team_objective(workout)} · "
     = workout_objective workout
-  ul.list-unstyled.workout-exercises
+  ul.workout-exercises
     = render partial: 'exercises/exercises', locals: { workout: workout }
   - if workout.time_cap_seconds.present?
     p.workout-time-cap

@@ -1,4 +1,4 @@
 - flash.each do |msg_type, message|
-  .alert class="#{flash_bootstrap_class_for(msg_type)} alert-dismissible" role="alert"
+  .alert.alert-dismissible class=flash_class_for(msg_type) role="alert" data-controller="dismissible"
     = message
-    button.btn-close type="button" data-bs-dismiss="alert" aria-label="Close"
+    button.btn-close type="button" data-action="dismissible#dismiss" aria-label="Close"

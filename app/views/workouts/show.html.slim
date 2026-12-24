@@ -1,12 +1,13 @@
 - content_for :title, @workout.name
-.workout-show
-  .workout-show-main
-    = render(layout: 'workouts/card', locals: { workout: @workout, heading: 'h1', actions: true, posted: true }) { '' }
-    = link_to new_workout_log_path(@workout), class: 'btn btn-primary workout-log-button' do
-      = icon(:plus, class: 'me-1')
-      | Log workout
-  .workout-show-side
-    = render 'results_panel', logs: @logs, best_log: @best_log
-    = render 'stimulus_panel', workout: @workout
-    = render 'notes_panel', workout: @workout
-= render 'schedule_modal', workout: @workout
+div data-controller="dialog"
+  .workout-show
+    .workout-show-main
+      = render(layout: 'workouts/card', locals: { workout: @workout, heading: 'h1', actions: true, posted: true }) { '' }
+      = link_to new_workout_log_path(@workout), class: 'btn btn-primary workout-log-button' do
+        = icon(:plus, class: 'mr-1')
+        | Log workout
+    .workout-show-side
+      = render 'results_panel', logs: @logs, best_log: @best_log
+      = render 'stimulus_panel', workout: @workout
+      = render 'notes_panel', workout: @workout
+  = render 'schedule_modal', workout: @workout

@@ -1,4 +1,4 @@
-.container
+.page-container
   h1 SugarWOD Import
   - if @sugarwod_import.pending?
     p Your import is processing. This page will refresh automatically.
@@ -8,15 +8,13 @@
       = "#{@sugarwod_import.imported_count} workouts imported, #{@sugarwod_import.already_imported_count} already imported, #{@sugarwod_import.skipped_count} skipped."
     - if @sugarwod_import.skipped_rows.any?
       h2 Skipped rows
-      table.table.table-striped
+      table.w-full.mb-4.text-black
         thead
           tr
-            th Date
-            th Title
-            th Reason
+            - %w[Date Title Reason].each do |heading|
+              th.border-b.border-line.bg-white.p-2.text-left = heading
         tbody
           - @sugarwod_import.skipped_rows.each do |row|
-            tr
-              td = row['date']
-              td = row['title']
-              td = row['reason']
+            tr.group
+              - %w[date title reason].each do |column|
+                td class="border-b border-line bg-white p-2 align-top group-odd:bg-[#f2f2f2]" = row[column]

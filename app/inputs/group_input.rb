@@ -8,11 +8,11 @@ class GroupInput < SimpleForm::Inputs::Base
 
   def prepend(_wrapper_options)
     span_tag = tag.span options[:prepend], class: 'input-group-text'
-    template.tag.div span_tag, class: 'input-group-prepend'
+    template.tag.div span_tag
   end
 
   def append(_wrapper_options)
     span_tag = tag.span options[:append], class: 'input-group-text'
-    template.tag.div span_tag, class: 'input-group-append'
+    template.tag.div span_tag
   end
 end

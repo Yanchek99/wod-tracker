@@ -34,8 +34,8 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select 'a[href=?]', log_path(logs(:matt_murph))
     assert_select 'a[href=?]', log_path(logs(:matt_amrap))
-    assert_select '.fw-semibold', text: '01:00:00'
-    assert_select '.fw-semibold', text: '8 + 2 (202 reps)'
+    assert_select '.font-semibold', text: '01:00:00'
+    assert_select '.font-semibold', text: '8 + 2 (202 reps)'
   end
 
   test 'index shows an empty state when the user has no logs' do
@@ -259,7 +259,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     # Fran: Thrusters (reps + load) then Pullups (reps only) — see test/fixtures/exercises.yml
-    cards = css_select('.card.mb-3')
+    cards = css_select('.card.mb-4')
     thruster_card = cards[0]
     pullup_card = cards[1]
 
@@ -292,7 +292,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
 
     # Fran: Thruster and Pullup both aggregate to 45 reps via the interval scheme, and neither
     # is auto-populated (multi-exercise workout) -- see test/fixtures/exercises.yml.
-    thruster_card = css_select('.card.mb-3')[0]
+    thruster_card = css_select('.card.mb-4')[0]
     assert_select thruster_card, "input[name$='[set_breakdown_text]']" do |elements|
       assert_not elements.first.ancestors('[hidden]').any?
     end
@@ -302,7 +302,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     get new_workout_log_url(workouts(:back_squat_5x5))
 
     assert_response :success
-    card = css_select('.card.mb-3').first
+    card = css_select('.card.mb-4').first
     assert_select card, "input[name$='[set_breakdown_text]']" do |elements|
       assert elements.first.ancestors('[hidden]').any?
     end
@@ -317,7 +317,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     get new_workout_log_url(workout)
 
     assert_response :success
-    rope_card = css_select('.card.mb-3')[0]
+    rope_card = css_select('.card.mb-4')[0]
     assert_select rope_card, "input[name$='[set_breakdown_text]']" do |elements|
       assert_not elements.first.ancestors('[hidden]').any?
     end
@@ -333,7 +333,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     get new_workout_log_url(workout)
 
     assert_response :success
-    cards = css_select('.card.mb-3')
+    cards = css_select('.card.mb-4')
     assert_equal 7, cards.size
     cards.each do |card|
       assert_select card, "input[name$='[set_breakdown_text]']" do |elements|
@@ -348,7 +348,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     get new_workout_log_url(workouts(:fran))
 
     assert_response :success
-    pullup_card = css_select('.card.mb-3')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
+    pullup_card = css_select('.card.mb-4')[1] # Pullups: reps only -- see test/fixtures/exercises.yml
     assert_select pullup_card, "input[name$='[set_breakdown_text]']" do |elements|
       assert elements.first.ancestors('[hidden]').any?
     end
@@ -368,7 +368,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     } }
 
     assert_response :unprocessable_content
-    thruster_card = css_select('.card.mb-3')[0]
+    thruster_card = css_select('.card.mb-4')[0]
     assert_select thruster_card, "input[name$='[set_breakdown_text]']" do |elements|
       assert_equal '21, 15', elements.first['value']
     end
@@ -437,7 +437,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     } }
 
     assert_response :unprocessable_content
-    extra_card = css_select('.card.mb-3').last
+    extra_card = css_select('.card.mb-4').last
     assert_select extra_card, "input[name$='[duration_seconds]']" do |elements|
       assert_not elements.first.ancestors('[hidden]').any?
     end
@@ -450,7 +450,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     get new_workout_log_url(workouts(:fran))
 
     assert_response :success
-    dumbbell_card = css_select('.card.mb-3').last
+    dumbbell_card = css_select('.card.mb-4').last
     assert_select dumbbell_card, "input[name$='[implement_count]']" do |elements|
       assert elements.first.ancestors('[hidden]').any?
     end

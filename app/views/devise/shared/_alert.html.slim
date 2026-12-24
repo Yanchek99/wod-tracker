@@ -1,0 +1,5 @@
+/ Alert component: an icon and the message on one line.
+/ Locals: kind (:notice or :error), message, and optional role (nil when a wrapper carries it).
+.auth-alert class="auth-alert--#{kind}" role=local_assigns.fetch(:role, 'alert')
+  = icon(kind == :error ? :alert_circle : :info)
+  span = message

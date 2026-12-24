@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // `authenticate` signs in with one (login page). Both POST to the options URL for a challenge,
 // hand it to the browser/OS (Face ID, Touch ID, Windows Hello...), then POST the result to the URL.
 export default class extends Controller {
-  static targets = ["supported", "label", "error"]
+  static targets = ["supported", "label", "error", "errorMessage"]
   static values = { optionsUrl: String, url: String, cancelledMessage: String }
 
   connect() {
@@ -64,7 +64,8 @@ export default class extends Controller {
   }
 
   showError(error) {
-    this.errorTarget.textContent = this.messageFor(error)
+    const message = this.hasErrorMessageTarget ? this.errorMessageTarget : this.errorTarget
+    message.textContent = this.messageFor(error)
     this.errorTarget.hidden = false
   }
 

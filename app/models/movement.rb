@@ -52,6 +52,7 @@ class Movement < ApplicationRecord
   }.freeze
 
   include MovementFunctionRoles
+  include EasierMovementOptions
 
   has_many :exercises, dependent: :destroy
   has_many :movement_logs, dependent: :destroy

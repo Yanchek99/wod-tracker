@@ -1,0 +1,30 @@
+/ Field component: label above a box holding the value, with an optional note (or the field's error) below.
+/ Locals: f, attribute, label, type (:email, :text, :number, :password or :select), and optional note, autocomplete,
+/ autofocus, and collection and prompt (select).
+- type = local_assigns.fetch(:type, :text)
+- input_id = f.field_id(attribute)
+- error = f.object.errors.messages_for(attribute).first&.upcase_first
+- note_text = error || local_assigns[:note]
+- note_id = "#{input_id}_note" if note_text
+- password = type == :password
+- input_options = { class: 'auth-field-input', id: input_id, autocomplete: local_assigns[:autocomplete], autofocus: local_assigns[:autofocus], aria: { describedby: note_id, invalid: (true if error) } }
+.auth-field class=('auth-field--error' if error) data-controller=('password-toggle' if password)
+  = f.label attribute, label, for: input_id, class: 'auth-field-label'
+  .auth-field-box
+    - case type
+    - when :select
+      = f.select attribute, collection, { prompt: local_assigns[:prompt] }, input_options
+      = icon(:chevron_down, class: 'auth-field-chevron')
+    - when :password
+      = f.password_field attribute, input_options.merge(data: { password_toggle_target: 'input' })
+      button.auth-field-toggle type="button" data-action="password-toggle#toggle" data-password-toggle-target="button" aria-label="Show password" aria-pressed="false"
+        = icon(:eye, data: { password_toggle_target: 'maskedIcon' })
+        = icon(:eye_off, data: { password_toggle_target: 'revealedIcon' }, hidden: true)
+    - when :email
+      = f.email_field attribute, input_options
+    - when :number
+      = f.number_field attribute, input_options
+    - else
+      = f.text_field attribute, input_options
+  - if note_text
+    .auth-field-note id=note_id = note_text

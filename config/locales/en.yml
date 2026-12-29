@@ -37,6 +37,13 @@ en:
           attributes:
             position:
               taken: only used once per workout
+            password:
+              too_short: too short (%{count} characters minimum)
+            password_confirmation:
+              confirmation: doesn't match
+            reset_password_token:
+              invalid: This reset link has expired or was already used. Request a new one.
+              expired: This reset link has expired or was already used. Request a new one.
   workouts:
     extract:
       extraction_failed: "Couldn't understand that workout text (%{error}). Try rephrasing, or enter it manually."

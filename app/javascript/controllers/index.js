@@ -4,9 +4,6 @@
 
 import { application } from "./application"
 
-import AuthBackdropController from "./auth_backdrop_controller"
-application.register("auth-backdrop", AuthBackdropController)
-
 import DialogController from "./dialog_controller"
 application.register("dialog", DialogController)
 

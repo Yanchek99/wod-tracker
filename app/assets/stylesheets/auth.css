@@ -1,220 +1,379 @@
-/* Pre-auth screens (devise layout). */
-
-/* iOS 26 Safari colors its status bar from the root background color at the top of the page and paints
-   the root canvas behind its floating toolbar at the end of the page. The root color starts as the
-   gradient's dark start (status bar) and auth_backdrop_controller.js switches it to the bright end near
-   the bottom of the page. The image is taller than the page so the toolbar area is covered at rest. */
+/* Pre-auth screens (devise layout), built from the FigCraft "new look" file: its Theme variables, text
+   styles and the Card, Field, Button, Alert, Toast and Links components. Light applies by default and
+   Dark follows the device setting. */
 
 html.auth-html {
-  background: var(--color-brand-dark) linear-gradient(180deg, var(--color-brand-dark) 0%, var(--color-brand) calc(100% - 15rem)) no-repeat;
-  background-size: 100% calc(100% + 15rem);
-  transition: background-color .2s;
+  --auth-background: #f4f6f5;
+  --auth-card: #fff;
+  --auth-control: #e9edeb;
+  --auth-control-selected: #fff;
+  --auth-divider: #e1e7e4;
+  --auth-text: #0c1512;
+  --auth-text-secondary: #52605a;
+  --auth-text-inverse: #fff;
+  --auth-accent: #0b7f43;
+  --auth-on-accent: #fff;
+  --auth-error: #b3261e;
+  color-scheme: light;
+  background: var(--auth-background);
+
+  @media (prefers-color-scheme: dark) {
+    --auth-background: #0b0f0d;
+    --auth-card: #141a17;
+    --auth-control: #202824;
+    --auth-control-selected: #36413b;
+    --auth-divider: #262f2a;
+    --auth-text: #f3f6f4;
+    --auth-text-secondary: #a3afa9;
+    --auth-text-inverse: #0b0f0d;
+    --auth-accent: #52d490;
+    --auth-on-accent: #06281a;
+    --auth-error: #ff9a8f;
+    color-scheme: dark;
+  }
 }
 
+/* Text style: Detail. */
 body.auth-page {
-  min-height: calc(100vh + 7rem); /* a toolbar's height of extra page, so the gradient (not the root color) is behind it at rest */
-  background: transparent;
-  --color-link-hover: var(--color-brand-hover);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--auth-background);
+  color: var(--auth-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
 
-  .btn-primary {
-    --btn-hover-bg: var(--color-brand-hover);
-    --btn-hover-border: var(--color-brand-hover);
-    --btn-active-bg: var(--color-brand-active);
-    --btn-active-border: var(--color-brand-active);
-  }
-
-  .btn-outline-secondary {
-    --btn-color: #374151;
-    --btn-border: #ced4da;
-    --btn-hover-bg: #f3f4f6;
-    --btn-hover-color: #111827;
-    --btn-hover-border: #adb5bd;
-    --btn-active-bg: #e5e7eb;
-  }
-
-  .icon {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  .form-check-input:checked {
-    background-color: var(--color-brand);
-    border-color: var(--color-brand);
-  }
-
-  .form-control:focus,
-  .form-select:focus {
-    border-color: var(--color-brand);
-    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--color-brand) 20%, transparent);
+  @media (min-width: 768px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
+/* Screen layout: Brand, Card and Links in a 20 gap column. */
 .auth-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
   width: 100%;
-  max-width: 26rem;
   margin: 0 auto;
-  padding: 2.5rem 1rem 2rem;
+  padding: 4rem 1.25rem 2.5rem;
+
+  @media (min-width: 768px) {
+    width: 25rem;
+    padding: 5rem 0;
+  }
 }
 
 .auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  color: #fff;
-  margin-bottom: 1.5rem;
 }
 
 .auth-logo {
   width: 3.25rem;
   height: 3.25rem;
-  margin: 0 auto .75rem;
+  margin-bottom: .75rem;
   border-radius: .875rem;
-  background: #fff;
-  color: var(--color-brand);
+  background: var(--auth-accent);
+  color: var(--auth-on-accent);
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 3.25rem;
 }
 
+/* Text style: Heading. */
 .auth-app-name {
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
   font-weight: 600;
+  letter-spacing: -.2px;
+  color: var(--auth-text);
 }
 
 .auth-tagline {
-  color: rgb(255 255 255 / 75%);
   font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  color: var(--auth-text-secondary);
 }
 
+/* Card */
 .auth-card {
-  border: 0;
-  border-radius: 1rem;
-  box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 16%);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--auth-card);
 
-  .card-body {
-    padding: 1.75rem;
-  }
-
-  .form-control,
-  .form-select {
-    padding: .65rem .75rem;
-    border-radius: .5rem;
-  }
-
-  .btn {
-    padding: .65rem .75rem;
-    border-radius: .5rem;
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 }
 
-.auth-options .boolean {
-  margin-bottom: 0 !important; /* over the form wrapper's margin utility */
+/* Text style: Page title. */
+.auth-title {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -.7px;
+  color: var(--auth-text);
 }
 
-/* Show/hide eye inside the password field's right padding. Safari draws its saved-passwords key at the
-   inner edge of that padding, so the two sit side by side; Edge's own reveal icon is hidden. */
-.auth-password {
+/* Field: label, then the box holding the value, then an optional note or error. */
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* Text style: Detail strong. */
+.auth-field-label {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--auth-text);
+}
+
+.auth-field-box {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  height: 3.5rem;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  background: var(--auth-control);
 
-  .form-control,
-  .form-control.is-invalid,
-  .form-control.is-valid {
-    padding-right: 2.75rem;
-    background-image: none; /* the validation icon would sit under the eye */
+  &:focus-within {
+    box-shadow: inset 0 0 0 2px var(--auth-accent);
   }
 
-  input::-ms-reveal {
+  .auth-field--error & {
+    box-shadow: inset 0 0 0 1.5px var(--auth-error);
+  }
+
+  /* Stays red, and thickens so focus still shows. */
+  .auth-field--error &:focus-within {
+    box-shadow: inset 0 0 0 2px var(--auth-error);
+  }
+}
+
+/* Text style: Label. */
+.auth-field-note {
+  font-size: .75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--auth-text-secondary);
+
+  .auth-field--error & {
+    color: var(--auth-error);
+  }
+}
+
+/* Text style: Input. */
+.auth-field-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--auth-text);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  appearance: none;
+
+  &::-ms-reveal {
     display: none;
   }
-}
-
-.auth-password-toggle {
-  position: absolute;
-  top: 50%;
-  right: .5rem;
-  transform: translateY(-50%);
-  padding: .25rem;
-  border: 0;
-  background: none;
-  color: #6b7280;
-  line-height: 1;
-
-  &:hover,
-  &:focus-visible {
-    color: #111827;
-  }
-}
-
-/* Login re-renders with the email filled in; simple_form would mark it (and "Remember me") as valid. */
-.auth-plain {
-  .form-control.is-valid {
-    border-color: var(--color-line);
-    background-image: none;
-    padding-right: .75rem;
-
-    &:focus {
-      border-color: var(--color-brand);
-      box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--color-brand) 20%, transparent);
-    }
-  }
-
-  .form-check-input.is-valid {
-    border-color: var(--color-line);
-
-    &:checked {
-      border-color: var(--color-brand);
-    }
-
-    ~ .form-check-label {
-      color: inherit;
-    }
-  }
-}
-
-/* Number steppers would collide with the validation icon (e.g. weight on sign-up). */
-.auth-card input[type="number"] {
-  appearance: textfield;
 
   &::-webkit-inner-spin-button,
   &::-webkit-outer-spin-button {
     appearance: none;
     margin: 0;
   }
+
+  /* Keep the browser's autofill tint off the filled field. */
+  &:-webkit-autofill {
+    -webkit-text-fill-color: var(--auth-text);
+    transition: background-color 9999s ease-out 0s;
+  }
 }
 
-/* Every field on the auth forms is required, so the asterisks are just noise. */
-.auth-card abbr[title="required"] {
-  display: none;
+select.auth-field-input {
+  padding-right: 2.25rem; /* room for the chevron */
+  cursor: pointer;
+
+  &:has(option[value=""]:checked) {
+    color: var(--auth-text-secondary);
+  }
+
+  option {
+    color: initial;
+  }
 }
 
-.auth-card .alert {
-  font-size: .875rem;
+/* Drawn over the select's right edge; clicks go through to the select. */
+.auth-field-chevron {
+  position: absolute;
+  right: 1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  pointer-events: none;
 }
 
-.auth-title {
-  font-size: 1.5rem;
-  font-weight: 500;
-  margin-bottom: 1.25rem;
-  text-align: center;
-}
-
-.auth-links {
-  list-style: none;
-  margin: 1.25rem 0 0;
+.auth-field-toggle {
+  display: flex;
   padding: 0;
-  text-align: center;
+  border: 0;
+  background: none;
+  color: var(--auth-text);
 
-  .auth-link {
-    margin-bottom: .5rem;
-    color: rgb(255 255 255 / 85%);
-    font-size: .875rem;
+  .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* Button (text style: Heading) */
+.auth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -.2px;
+}
+
+.auth-button--primary {
+  background: var(--auth-text);
+  color: var(--auth-text-inverse);
+}
+
+.auth-button--secondary {
+  background: var(--auth-control);
+  color: var(--auth-text);
+}
+
+/* Alert */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  width: 100%;
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--auth-text);
+
+  .icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 2.1; /* 1.75px at 20px */
+  }
+}
+
+.auth-alert--notice .icon {
+  color: var(--auth-text-secondary);
+}
+
+.auth-alert--error .icon {
+  color: var(--auth-error);
+}
+
+/* Toast: at the top of the screen, over the page. */
+.auth-toasts {
+  position: fixed;
+  z-index: 10;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: 1.25rem;
+  left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+
+  @media (min-width: 768px) {
+    top: 1.5rem;
+    right: auto;
+    left: 50%;
+    width: 25rem;
+    transform: translateX(-50%);
+  }
+}
+
+.auth-toast {
+  padding: 1rem;
+  border: 1px solid var(--auth-divider);
+  border-radius: 1rem;
+  background: var(--auth-card);
+}
+
+/* The passkey button sits in the card's column (hidden, it takes no gap); its error toast floats. */
+.auth-passkey {
+  display: contents;
+}
+
+/* Links under the card */
+.auth-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.auth-link {
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--auth-text-secondary);
+
+  .auth-link-lead {
+    margin-right: .25rem;
   }
 
   a {
-    color: #fff;
     font-size: .875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--auth-text);
     text-decoration: none;
 
     &:hover,
-    &:focus {
+    &:focus-visible {
       text-decoration: underline;
     }
   }

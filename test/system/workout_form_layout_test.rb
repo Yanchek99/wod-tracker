@@ -15,7 +15,7 @@ module WorkoutFormLayoutSystemHelpers
 
       function rowTop(selector) {
         const control = document.querySelector(selector)
-        const field = control.closest('.mb-3, [class*="col-"]')
+        const field = control.closest('.mb-4, [class*="col-"]')
 
         return Math.round(field.getBoundingClientRect().top)
       }
@@ -40,7 +40,7 @@ module WorkoutFormLayoutSystemHelpers
 
       function rowTop(selector) {
         const control = document.querySelector(selector)
-        const field = control.closest('.mb-3, [class*="col-"]')
+        const field = control.closest('.mb-4, [class*="col-"]')
 
         return Math.round(field.getBoundingClientRect().top)
       }
@@ -72,7 +72,7 @@ module WorkoutFormLayoutSystemHelpers
   def assert_help_text_is_tooltipped
     assert_no_text '0 = max reps'
     assert_equal 0, evaluate_script("document.querySelectorAll('label .workout-form__help').length")
-    assert_selector '.workout-form__help[data-bs-animation="false"]'
+    assert_selector '.workout-form__help[data-tooltip-text-value]'
     assert(page.all('.workout-form__help', visible: :visible).all? { |button| button.text.blank? })
   end
 

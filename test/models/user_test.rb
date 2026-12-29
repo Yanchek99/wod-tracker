@@ -12,6 +12,14 @@ class UserTest < ActiveSupport::TestCase
     assert_equal 275, user.one_rep_max(movements(:deadlift))
   end
 
+  test 'movements lists each logged movement once' do
+    user = users(:mathew)
+    log = user.logs.create!(workout: workouts(:fran), score_type: :time)
+    2.times { log.movement_logs.create!(movement: movements(:deadlift), reps: 1, load: 275) }
+
+    assert_equal 1, user.movements.to_a.count(movements(:deadlift))
+  end
+
   test 'name is first and last names' do
     brooke = users(:brooke)
     assert_equal "#{brooke.first_name} #{brooke.last_name}", brooke.name

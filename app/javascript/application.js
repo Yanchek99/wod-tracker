@@ -4,7 +4,6 @@ import "trix"
 import "@rails/actiontext"
 import "./controllers"
 
-import * as bootstrap from "bootstrap"
 import LocalTime from "local-time"
 import { dom, library } from "@fortawesome/fontawesome-svg-core"
 import { faCircleInfo } from "@fortawesome/free-solid-svg-icons/faCircleInfo"

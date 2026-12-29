@@ -1,4 +1,4 @@
-// Programs list and program page.
+/* Programs list and program page. */
 .role-pill {
   display: inline-flex;
   align-items: center;
@@ -10,7 +10,7 @@
 }
 
 .role-pill--owner {
-  background: #14532d;
+  background: var(--color-brand-active);
   color: #fff;
 }
 
@@ -20,8 +20,8 @@
 }
 
 .role-pill--athlete {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--color-brand-tint);
+  color: var(--color-brand-hover);
 }
 
 .program-control,
@@ -47,37 +47,37 @@ form.button_to {
   min-width: 2.75rem;
   min-height: 2.75rem;
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     min-width: 0;
     min-height: 0;
   }
 }
 
 .program-list {
-  border: 1px solid $border-hairline;
-  border-radius: $radius-card;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
   background: #fff;
   overflow: hidden;
 }
 
 .program-group-label {
   padding: 1rem 1.5rem .4rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .75rem;
   font-weight: 500;
 }
 
 .program-row {
-  position: relative; // anchors the name link's stretched click area
+  position: relative; /* anchors the name link's stretched click area */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "icon info" "actions actions";
   gap: .9rem 1rem;
   align-items: center;
   padding: 1.1rem 1.25rem;
-  border-top: 1px solid #f1f3f5;
+  border-top: 1px solid var(--color-surface-hover);
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "icon info actions";
     padding: 1.25rem 1.5rem;
@@ -98,13 +98,13 @@ form.button_to {
   width: 2.6rem;
   height: 2.6rem;
   border-radius: .75rem;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--color-surface-chip);
+  color: var(--color-ink-soft);
 }
 
 .program-icon--followed {
-  background: #dcfce7;
-  color: $brand-green;
+  background: var(--color-brand-tint);
+  color: var(--color-brand);
 }
 
 .program-info {
@@ -113,12 +113,12 @@ form.button_to {
 }
 
 .program-row:hover {
-  background: #fafbfc;
+  background: var(--color-surface-faint);
 }
 
 .program-name {
   display: block;
-  color: #0f172a;
+  color: var(--color-ink-strong);
   font-size: 1rem;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -127,7 +127,7 @@ form.button_to {
 
 .program-facts {
   margin-top: .2rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .875rem;
 
   .icon {
@@ -139,8 +139,8 @@ form.button_to {
 
 .program-actions {
   position: relative;
-  z-index: 2; // above the stretched name link so the buttons keep their own clicks
-  pointer-events: none; // the pill and the gaps pass clicks through to the row link
+  z-index: 2; /* above the stretched name link so the buttons keep their own clicks */
+  pointer-events: none; /* the pill and the gaps pass clicks through to the row link */
   grid-area: actions;
   display: flex;
   align-items: center;
@@ -152,7 +152,7 @@ form.button_to {
     min-height: 2.75rem;
   }
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     justify-content: flex-end;
 
     .program-control {
@@ -186,9 +186,9 @@ form.button_to {
     grid-area: pill;
   }
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "title pill control" "facts pill control"; // pill and control center against the title and facts together
+    grid-template-areas: "title pill control" "facts pill control"; /* pill and control center against the title and facts together */
     column-gap: 1rem;
   }
 }
@@ -208,7 +208,7 @@ form.button_to {
     width: 100%;
   }
 
-  @include media-breakpoint-up(md) {
+  @variant md {
     margin-top: 0;
 
     .program-control,
@@ -229,12 +229,12 @@ form.button_to {
   border: 1.5px dashed #c5ccd6;
   border-radius: .75rem;
   background: #fff;
-  color: $brand-green;
+  color: var(--color-brand);
   font-size: .875rem;
   font-weight: 600;
   text-decoration: none;
 
-  // Balances the plus icon with an equal empty space on the right so the label itself is centered.
+  /* Balances the plus icon with an equal empty space on the right so the label itself is centered. */
   &::after {
     content: "";
     flex: none;
@@ -242,14 +242,14 @@ form.button_to {
   }
 
   &:hover {
-    border-color: $brand-green;
+    border-color: var(--color-brand);
     background: #f7fdf9;
   }
 }
 
 .program-date {
   margin: 1.5rem 0 .75rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .75rem;
   font-weight: 500;
 }
@@ -257,8 +257,8 @@ form.button_to {
 .form-card {
   max-width: 28rem;
   padding: 1.5rem;
-  border: 1px solid $border-hairline;
-  border-radius: $radius-card;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
   background: #fff;
 
   .form-control,
@@ -273,7 +273,7 @@ form.button_to {
   }
 }
 
-// Slimmer Log workout buttons on the program page (the Schedule page keeps its roomier ones).
+/* Slimmer Log workout buttons on the program page (the Schedule page keeps its roomier ones). */
 .schedule-card--solo {
   .schedule-log {
     margin-top: .6rem;
@@ -283,9 +283,9 @@ form.button_to {
   }
 }
 
-// Plain, unboxed message for an empty program page.
+/* Plain, unboxed message for an empty program page. */
 .empty-note {
   padding: 1.5rem 0;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   text-align: center;
 }

@@ -1,9 +1,7 @@
-ul.nav.nav-tabs.mt-3.mb-3
-  li.nav-item
-    = link_to 'Weightlifting', family_user_personal_records_path(@user, family: 'weightlifting'), class: "nav-link #{'active' if params[:family] == 'weightlifting'}"
-  li.nav-item
-    = link_to 'Gymnastics', family_user_personal_records_path(@user, family: 'gymnastics'), class: "nav-link #{'active' if params[:family] == 'gymnastics'}"
-  li.nav-item
-    = link_to 'Monostructural', family_user_personal_records_path(@user, family: 'monostructural'), class: "nav-link #{'active' if params[:family] == 'monostructural'}"
-  li.nav-item
-    = link_to 'Workouts', repeated_workouts_user_personal_records_path(@user), class: "nav-link #{'active' if action_name == 'repeated_workouts'}"
+- tabs = %w[weightlifting gymnastics monostructural].map { |family| [family.titleize, family_user_personal_records_path(@user, family: family), params[:family] == family] }
+- tabs << ['Workouts', repeated_workouts_user_personal_records_path(@user), action_name == 'repeated_workouts']
+ul.flex.flex-wrap.list-none.pl-0.my-4.border-b.border-line
+  - tabs.each do |label, path, active|
+    li
+      = link_to label, path, class: ['block -mb-px px-4 py-2 border rounded-t-md no-underline transition-colors focus-visible:outline-0 focus-visible:shadow-[0_0_0_.25rem_var(--color-focus-ring)]',
+              (active ? 'border-line border-b-white bg-white text-black' : 'border-transparent hover:border-surface-disabled hover:border-b-line focus:border-surface-disabled focus:border-b-line focus:text-link-hover')]

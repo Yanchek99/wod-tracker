@@ -32,7 +32,7 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'turbo-frame#workouts_page_1'
     assert_select 'turbo-frame#workouts_page_2[loading="lazy"][src=?]', workouts_path(page: 2)
-    assert_select 'turbo-frame#workouts_page_2 .spinner-border'
+    assert_select 'turbo-frame#workouts_page_2 [role=status]', text: 'Loading…'
   end
 
   test 'index last page renders no further lazy frame' do
@@ -209,7 +209,7 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     post workouts_url, params: { workout: params }
 
     assert_response :unprocessable_content
-    assert_select '.collapse.show[id$="-load"]'
+    assert_select 'button[aria-expanded="true"][aria-controls$="-load"] ~ [id$="-load"]:not([hidden])'
   end
 
   test 'should show workout' do

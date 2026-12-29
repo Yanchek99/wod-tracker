@@ -8,6 +8,4 @@
         = render 'schedules/workout_card', schedule: schedule, show_program: false, log_button: role.present?
   - if schedules.next_page
     = turbo_frame_tag "program_schedules_page_#{schedules.next_page}", loading: :lazy, src: program_path(program, page: schedules.next_page) do
-      .d-flex.justify-content-center.my-3
-        .spinner-border.text-primary role="status"
-          span.visually-hidden Loading…
+      = render 'shared/spinner'

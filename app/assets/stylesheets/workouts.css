@@ -1,6 +1,4 @@
-// Place all the styles related to the Workouts controller here.
-// They will automatically be included in application.css.
-// You can use Sass (SCSS) here: http://sass-lang.com/
+/* The workout builder (new and edit forms). */
 
 .workout-sortable-item {
   align-items: stretch;
@@ -13,8 +11,8 @@
 }
 
 .workout-builder-toolbar {
-  background: var(--bs-body-bg);
-  border-top: 1px solid var(--bs-border-color);
+  background: #fff;
+  border-top: 1px solid var(--color-line);
   bottom: 0;
   left: 0;
   padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
@@ -30,6 +28,12 @@
   margin: 0 auto;
   max-width: 1320px;
   width: calc(100% - 1.5rem);
+
+  @variant sm { max-width: 540px; }
+  @variant md { max-width: 720px; }
+  @variant lg { max-width: 960px; }
+  @variant xl { max-width: 1140px; }
+  @variant 2xl { max-width: 1320px; }
 }
 
 .workout-builder-toolbar .btn {
@@ -92,8 +96,8 @@
 }
 
 .exercise-editor.card {
-  background: var(--bs-body-bg);
-  border-color: var(--bs-border-color);
+  background: #fff;
+  border-color: var(--color-line);
   margin-top: 0.5rem;
   overflow: hidden;
 }
@@ -101,26 +105,26 @@
 .exercise-editor__header,
 .exercise-editor__footer {
   align-items: center;
-  background: var(--bs-tertiary-bg);
+  background: var(--color-surface-light);
   display: flex;
   justify-content: space-between;
 }
 
 .exercise-editor__header {
-  border-bottom: 1px solid var(--bs-border-color);
+  border-bottom: 1px solid var(--color-line);
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
 }
 
 .exercise-editor__footer {
-  border-top: 1px solid var(--bs-border-color);
+  border-top: 1px solid var(--color-line);
   gap: 0.5rem;
   justify-content: flex-end;
   padding: 0.5rem 0.75rem;
 }
 
 .exercise-editor__eyebrow {
-  color: var(--bs-secondary-color);
+  color: var(--color-ink-muted);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -149,7 +153,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--bs-secondary-color);
+  color: var(--color-ink-muted);
   display: inline-flex;
   flex: 0 0 1.5rem;
   font-size: 0.875rem;
@@ -164,7 +168,7 @@
 .workout-form__help:focus,
 .workout-form__help:hover {
   background: transparent;
-  color: var(--bs-primary-text-emphasis);
+  color: var(--color-brand-emphasis);
 }
 
 .exercise-editor__optional-groups {
@@ -183,15 +187,15 @@
   width: 100%;
 }
 
-.exercise-editor__optional-toggle:not(.collapsed) {
-  background: var(--bs-primary-bg-subtle);
-  border-color: var(--bs-primary-border-subtle);
-  color: var(--bs-primary-text-emphasis);
+.exercise-editor__optional-toggle[aria-expanded="true"]:not(:active) {
+  background: var(--color-brand-subtle);
+  border-color: var(--color-brand-line);
+  color: var(--color-brand-emphasis);
 }
 
 .exercise-editor__optional-toggle-meta {
   align-items: center;
-  color: var(--bs-secondary-color);
+  color: var(--color-ink-muted);
   display: inline-flex;
   line-height: 1;
 }
@@ -203,14 +207,14 @@
   border-top: 0.3em solid currentcolor;
   content: "";
   display: inline-block;
-  transition: transform 0.15s $ease-out;
+  transition: transform 0.15s var(--ease-out);
 }
 
-.exercise-editor__optional-toggle:not(.collapsed) .exercise-editor__optional-toggle-meta {
+.exercise-editor__optional-toggle[aria-expanded="true"] .exercise-editor__optional-toggle-meta {
   color: inherit;
 }
 
-.exercise-editor__optional-toggle:not(.collapsed) .exercise-editor__optional-toggle-meta::after {
+.exercise-editor__optional-toggle[aria-expanded="true"] .exercise-editor__optional-toggle-meta::after {
   transform: rotate(180deg);
 }
 
@@ -219,7 +223,7 @@
   padding: 0.625rem 0 0.375rem;
 }
 
-@media (max-width: 575.98px) {
+@media (width < theme(--breakpoint-sm)) {
   .workout-form .form-label {
     font-size: 0.875rem;
     line-height: 1.2;
@@ -259,36 +263,6 @@
   }
 }
 
-@media (min-width: 576px) {
-  .workout-builder-toolbar__actions {
-    max-width: 540px;
-  }
-}
-
-@media (min-width: 768px) {
-  .workout-builder-toolbar__actions {
-    max-width: 720px;
-  }
-}
-
-@media (min-width: 992px) {
-  .workout-builder-toolbar__actions {
-    max-width: 960px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .workout-builder-toolbar__actions {
-    max-width: 1140px;
-  }
-}
-
-@media (min-width: 1400px) {
-  .workout-builder-toolbar__actions {
-    max-width: 1320px;
-  }
-}
-
 .workout-sortable-item__body {
   flex: 1 1 auto;
   min-width: 0;
@@ -306,8 +280,8 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--bs-secondary-color);
-  cursor: grab;
+  color: var(--color-ink-muted);
+  cursor: pointer;
   display: inline-flex;
   flex: 0 0 auto;
   justify-content: center;
@@ -324,8 +298,8 @@
 .exercise-summary,
 .segment-summary {
   align-items: center;
-  background: var(--bs-light);
-  color: var(--bs-body-color);
+  background: var(--color-surface-light);
+  color: var(--color-ink);
   display: flex;
   gap: 0.5rem;
   justify-content: space-between;
@@ -336,15 +310,15 @@
 }
 
 .exercise-summary {
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
 }
 
 .exercise-summary__button {
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--bs-body-color);
+  color: var(--color-ink);
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
@@ -353,14 +327,14 @@
 }
 
 .segment-summary {
-  border-radius: var(--bs-border-radius);
+  border-radius: var(--radius-md);
 }
 
 .segment-summary__button {
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--bs-body-color);
+  color: var(--color-ink);
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
@@ -387,7 +361,7 @@
 }
 
 .segment-summary__details {
-  color: var(--bs-secondary-color);
+  color: var(--color-ink-muted);
   display: flex;
   flex-direction: column;
   font-size: 0.875rem;
@@ -409,7 +383,7 @@
   min-width: 2.25rem;
 }
 
-@media (min-width: 768px) {
+@media (width >= theme(--breakpoint-md)) {
   .workout-form {
     padding-bottom: 5.75rem;
   }
@@ -426,4 +400,13 @@
     min-height: 2.5rem;
     padding-block: 0.375rem;
   }
+}
+
+.exercise .links {
+  position: relative;
+  z-index: 20;
+}
+
+.exercise .movement.ts-wrapper .ts-dropdown {
+  z-index: 10;
 }

@@ -19,8 +19,8 @@ class LiftingWorkoutsTest < ApplicationSystemTestCase
     assert_selector '#log_score_value:disabled'
     assert_field 'log_score_value', with: '', disabled: true
     assert_text 'Score will be calculated from the heaviest successful load.'
-    assert_selector '.card.mb-3', count: 5
-    movement_logs = all('.card.mb-3')
+    assert_selector '.card.mb-4', count: 5
+    movement_logs = all('.card.mb-4')
     movement_logs.each do |movement_log|
       values = movement_log.all('.recording-value').map(&:value)
 
@@ -51,7 +51,7 @@ class LiftingWorkoutsTest < ApplicationSystemTestCase
 
     click_on 'Log'
 
-    movement_logs = all('.card.mb-3')
+    movement_logs = all('.card.mb-4')
     assert_equal(
       [['5', ''], ['3', '']],
       movement_logs.map { |movement_log| movement_log.all('.recording-value').map(&:value) }

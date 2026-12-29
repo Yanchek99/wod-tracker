@@ -1,0 +1,6 @@
+/ The button that opens the account menu. Locals: button_class, label (for a button without text). The button's
+/ content is the block.
+.relative data-controller="dropdown" data-action="focusout->dropdown#closeOnTabOut keydown.esc->dropdown#closeOnEscape keydown.down->dropdown#next keydown.up->dropdown#previous"
+  button type="button" class=button_class data-dropdown-target="button" data-action="dropdown#toggle" aria-expanded="false" aria-label=local_assigns[:label]
+    = yield
+  = render 'layouts/account_menu'

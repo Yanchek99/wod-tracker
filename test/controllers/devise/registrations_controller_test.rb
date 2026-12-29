@@ -63,7 +63,7 @@ module Devise
 
       get edit_user_registration_url
 
-      assert_select '.list-group-item .fw-semibold', text: 'My iPhone'
+      assert_select '.list-group-item .font-semibold', text: 'My iPhone'
       assert_select '.list-group-item small', text: 'Never used'
       assert_select 'a[href=?][data-turbo-method="delete"]', passkey_path(passkey), text: 'Remove'
       assert_select 'button[data-action="passkey#register"]', text: 'Add a passkey'

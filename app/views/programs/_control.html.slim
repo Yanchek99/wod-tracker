@@ -6,13 +6,13 @@
 - elsif role.present?
   - if can?(:unsubscribe, program)
     = button_to unsubscribe_program_path(program), method: :delete, class: 'btn btn-outline-secondary program-control', form: { data: { turbo_confirm: unfollow_confirm_message(program) } } do
-      = icon(:check, class: 'me-1')
+      = icon(:check, class: 'mr-1')
       | Following
   - else
     button.btn.btn-outline-secondary.program-control type="button" disabled=true
-      = icon(:check, class: 'me-1')
+      = icon(:check, class: 'mr-1')
       | Following
 - elsif can?(:subscribe, program)
   = button_to subscribe_program_path(program), method: :post, class: 'btn btn-primary program-control' do
-    = icon(:plus, class: 'me-1')
+    = icon(:plus, class: 'mr-1')
     | Follow

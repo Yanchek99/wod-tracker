@@ -1,0 +1,32 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "./theme.css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "./base.css" layer(base);
+
+/* Everything below is in the components layer, so a utility class in a view always wins over it. */
+@import "trix/dist/trix.css" layer(components);
+@import "tom-select/dist/css/tom-select.css" layer(components);
+@import "flatpickr/dist/flatpickr.css" layer(components);
+@import "./components.css" layer(components);
+@import "./forms.css" layer(components);
+@import "./tom_select.css" layer(components);
+@import "./app_shell.css" layer(components);
+@import "./segments.css" layer(components);
+@import "./workouts.css" layer(components);
+@import "./schedules.css" layer(components);
+@import "./programs.css" layer(components);
+@import "./workout_card.css" layer(components);
+@import "./workout_show.css" layer(components);
+@import "./auth.css" layer(components);
+
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* Where utility classes are used. RailsAdmin's pages keep the Bootstrap that RailsAdmin ships. */
+@source "../../views";
+@source not "../../views/rails_admin";
+@source "../../helpers";
+@source "../../inputs";
+@source "../../javascript";
+@source "../../../config/initializers/simple_form_tailwind.rb";

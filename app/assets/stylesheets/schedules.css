@@ -1,7 +1,3 @@
-// Place all the styles related to the Schedules controller here.
-// They will automatically be included in application.css.
-// You can use Sass (SCSS) here: http://sass-lang.com/
-
 .schedule-date-picker-trigger {
   cursor: pointer;
 }
@@ -17,11 +13,11 @@
   gap: .75rem 1rem;
   padding: .75rem max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
   background: #fff;
-  border-bottom: 1px solid $border-hairline;
+  border-bottom: 1px solid var(--color-hairline);
 
-  // The bar spans the page but its content lines up with the (max-width, centered) content below it.
-  @include media-breakpoint-up(md) {
-    padding: 1rem max(2rem, calc((100% - #{$content-max-width}) / 2 + 2rem));
+  /* The bar spans the page but its content lines up with the (max-width, centered) content below it. */
+  @variant md {
+    padding: 1rem max(2rem, calc((100% - var(--container-page)) / 2 + 2rem));
   }
 }
 
@@ -32,7 +28,7 @@
 }
 
 .page-header-subtitle {
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
 }
 
 .page-header-body {
@@ -71,44 +67,44 @@
   display: inline-block;
   padding: .1rem .55rem;
   border-radius: 99px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--color-surface-chip);
+  color: var(--color-ink-soft);
   font-size: .75rem;
   font-weight: 600;
 }
 
 .chip-today,
 .chip-pr {
-  background: #dcfce7;
-  color: $brand-green-hover;
+  background: var(--color-brand-tint);
+  color: var(--color-brand-hover);
 }
 
 .schedule-card {
   margin-bottom: 1.25rem;
 }
 
-// Numbered switcher between the day's workouts; the tab names the workout for screen readers.
+/* Numbered switcher between the day's workouts; the tab names the workout for screen readers. */
 .schedule-tabs {
   display: inline-flex;
   gap: .25rem;
   margin-bottom: .75rem;
   padding: .2rem;
   border-radius: .65rem;
-  background: #e9ecef;
+  background: var(--color-surface-disabled);
 
   a {
     min-width: 2.5rem;
     padding: .35rem .9rem;
     border-radius: .5rem;
-    color: $text-muted-ui;
+    color: var(--color-muted-ui);
     font-weight: 600;
     text-align: center;
     text-decoration: none;
 
     &[aria-current="page"] {
       background: #fff;
-      color: #0f172a;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+      color: var(--color-ink-strong);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
     }
   }
 }
@@ -116,13 +112,13 @@
 .workout-history,
 .empty-state {
   padding: 1.1rem 1.25rem;
-  border: 1px solid $border-hairline;
-  border-radius: $radius-card;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 
 .empty-state {
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   text-align: center;
 }
 
@@ -134,7 +130,7 @@
 
 .panel-label {
   margin-bottom: .5rem;
-  color: $text-muted-ui;
+  color: var(--color-muted-ui);
   font-size: .75rem;
   font-weight: 500;
 }

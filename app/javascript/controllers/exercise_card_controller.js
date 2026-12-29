@@ -106,7 +106,7 @@ export default class extends Controller {
     }
 
     const error = document.createElement("div")
-    error.className = "invalid-feedback d-block"
+    error.className = "invalid-feedback block"
     error.dataset.exerciseCardMovementError = "true"
     error.textContent = message
 

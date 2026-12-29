@@ -12,10 +12,9 @@ nav.app-sidebar aria-label="Primary"
         = link_to item.path, class: ('active' if nav_active?(item)), aria: { current: ('page' if nav_active?(item)) } do
           = icon(item.icon)
           span = item.label
-  .dropup.app-user
-    button.app-user-button type="button" data-bs-toggle="dropdown" aria-expanded="false"
+  .app-user
+    = render 'layouts/account_dropdown', button_class: 'app-user-button' do
       span.app-avatar = user_initials(Current.user)
       span.app-user-text
         span.app-user-name = Current.user.name
         span.app-user-sub Account &amp; sign out
-    = render 'layouts/account_menu'

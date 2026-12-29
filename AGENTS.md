@@ -10,7 +10,7 @@ WOD Tracker is a Ruby on Rails app for tracking CrossFit workouts, logs, movemen
 - Node 24.x
 - Yarn 1.22.22
 - Minitest with fixtures and Selenium system tests
-- Hotwire Turbo, Stimulus, Slim, Bootstrap/Sass, Sprockets
+- Hotwire Turbo, Stimulus, Slim, Tailwind CSS, Propshaft
 - Devise, CanCanCan, RailsAdmin, Simple Form, Kaminari
 
 ## Setup And Commands
@@ -62,7 +62,7 @@ No environment runs a dedicated `worker` service: every environment processes So
 - Prefer Turbo and Stimulus for interactive behavior before adding heavier JavaScript.
 - Keep Stimulus controllers small and tied to clear DOM responsibilities.
 - Keep Slim templates consistent with the existing view style.
-- Use Bootstrap/Sass conventions already present in the app.
+- Style with Tailwind utilities and the theme values in `app/assets/stylesheets/theme.css`. Shared pieces such as `.btn` and `.card` are the app's own classes, in the stylesheets beside it. Only RailsAdmin's pages use Bootstrap, which its gem supplies.
 - Ensure forms, nested fields, Turbo frame responses, and system-testable workflows remain accessible and stable.
 
 ## Design Spec

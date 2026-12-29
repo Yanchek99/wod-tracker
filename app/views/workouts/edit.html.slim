@@ -1,8 +1,8 @@
 - content_for :wide, 'true'
-.container
+.page-container
   nav aria-label="breadcrumb"
-    ol.breadcrumb
-      li.breadcrumb-item = link_to 'Workouts', workouts_path
-      li.breadcrumb-item.active aria-current="page" = @workout.name
+    ol.flex.flex-wrap.list-none.pl-0.mb-4
+      li = link_to 'Workouts', workouts_path
+      li class="pl-2 text-ink-muted before:float-left before:pr-2 before:content-['/']" aria-current="page" = @workout.name
   h1 Editing Workout
   = render 'form', workout: @workout

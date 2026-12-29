@@ -11,10 +11,6 @@ module WodTracker
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
-    # CSS is compiled ahead of time into app/assets/builds, so Sprockets should
-    # serve it directly instead of reparsing it through SassC.
-    config.assets.css_compressor = nil
-
     config.active_storage.variant_processor = :disabled
 
     # Primary strategy for ScrapeCfWodJob to extract a Workout from a fetched CF WOD page.

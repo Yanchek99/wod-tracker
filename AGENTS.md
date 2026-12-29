@@ -10,7 +10,7 @@ WOD Tracker is a Ruby on Rails app for tracking CrossFit workouts, logs, movemen
 - Node 24.x
 - Yarn 1.22.22
 - Minitest with fixtures and Selenium system tests
-- Hotwire Turbo, Stimulus, Slim, Bootstrap/Sass, Sprockets
+- Hotwire Turbo, Stimulus, Slim, Tailwind CSS, Propshaft
 - Devise, CanCanCan, RailsAdmin, Simple Form, Kaminari
 
 ## Setup And Commands
@@ -20,6 +20,8 @@ Use the project binaries and Bundler where possible.
 Local shells may default to another Ruby. When running Ruby, Rails, Bundler, or test commands from an agent shell, use the project RVM gemset explicitly:
 
 - `rvm 4.0.9@wod-tracker do bundle exec rails test`
+
+Pipeline agents are the exception: their shells already run Ruby 4.0.9 and the gemset through the pipeline's SessionStart hook, and `rvm … do` fails there, so they run `bin/rails` and `bundle exec` directly.
 
 - Install Ruby gems: `bundle install`
 - Install JavaScript packages: `yarn install`
@@ -60,7 +62,7 @@ No environment runs a dedicated `worker` service: every environment processes So
 - Prefer Turbo and Stimulus for interactive behavior before adding heavier JavaScript.
 - Keep Stimulus controllers small and tied to clear DOM responsibilities.
 - Keep Slim templates consistent with the existing view style.
-- Use Bootstrap/Sass conventions already present in the app.
+- Style with Tailwind utilities and the theme values in `app/assets/stylesheets/theme.css`. Shared pieces such as `.btn` and `.card` are the app's own classes, in the stylesheets beside it. Only RailsAdmin's pages use Bootstrap, which its gem supplies.
 - Ensure forms, nested fields, Turbo frame responses, and system-testable workflows remain accessible and stable.
 
 ## Design Spec
@@ -90,28 +92,7 @@ CrossFit is the subject matter of this app. Before implementing domain logic, re
 
 ## Agent Pipeline
 
-Unattended agents build issues end to end (spec: #2065). Matt talks to the PM (`claude --agent pm`), approves designs, and reviews and merges PRs.
-
-- **Board:** one stage label per issue: `agent:triage → needs-spec → needs-design → design-review → ready-for-dev → in-progress → qa → in-review`, plus `agent:blocked`. Only issues with an `agent:` label are in scope.
-- **Agents:** `.claude/agents/` holds `pm`, `knowledge` (on demand, for domain notes), `designer`, `developer`, `reviewer` and `tester`. Each runs with a settings role of its own: only the designer can use the `figcraft` MCP server and only the tester `playwright`.
-- **Worktrees:** an issue's stages run one after another, so they all share one worktree, `agent-N` (the reviewer needs none). Sessions are named `know-N`, `design-N`, `dev-N` or `qa-N`. Each agent starts with this check: run `git status --porcelain`, and if it lists anything, leave it alone, post `<!-- agent-worktree-dirty -->` and that list on the issue (written to `tmp/`, which git ignores), and exit. The PM then moves the issue to `agent:blocked`. Otherwise it checks out what it works from: the latest `master` (knowledge, which branches to `cf-docs/issue-N` only to add docs), `design/issue-N`, `dev/issue-N-<slug>`, or the PR's commit (tester).
-- **Launches:** the PM starts agents only through `script/agents/launch ROLE N [P]`, which builds the `claude --bg` command from the settings paths `pm_tick` exports. Claude Code refuses unattended commands that expand the pipeline's own variables, so values the PM needs, such as the App's slug, go in its prompt instead.
-- **Databases:** worktree `agent-N` gets `wodtracker_development_N` and `wodtracker_test_N` (`config/worktree_database.rb`), so agents working on different issues at once never share data. Other checkouts keep `wodtracker_development` and `wodtracker_test`.
-- **Scheduling:** launchd runs `script/agents/pm_tick` every 30 minutes, with the allowlist in `script/agents/settings.json` (it never applies to interactive sessions).
-- **GitHub identity:** unattended runs act as a GitHub App through `script/agents/bin/gh`. Its settings live in `~/.config/wod-tracker-agents/env` (`GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_BOT_USER_ID`, `GITHUB_APP_PRIVATE_KEY_PATH`).
-- **Status:** every agent posts `<!-- agent-state stage=… agent=… session=… pr=… attempts=… at=… -->` as an issue comment. The newest marker wins.
-- **Design approval:** only `script/agents/design_approved N` decides it, from Matt's latest comment after the latest `<!-- agent-design-post -->`: starting with `approved` approves it (exit 0), anything else is feedback that sends it back to the designer (exit 2).
-- **Design file:** before each edit, the designer copies the FigCraft file to `Archive/wod-tracker-before-issue-N.figcraft` next to it. Design screenshots go on `design/issue-N` branches and QA screenshots on `qa/pr-P` branches; neither is ever merged.
-- **QA:** the tester serves the PR on `http://localhost:3900` with `script/agents/qa_server start|stop` and clicks through it with Playwright, in an isolated headless browser, signed in as an account it signs up. The PM starts it only when Playwright is registered like this:
-  `claude mcp add playwright -s user -- ~/.local/share/fnm/aliases/default/bin/npx @playwright/mcp@latest --headless --isolated --allowed-origins http://localhost:3900 --output-dir /tmp/wod-tracker-playwright`
-  Otherwise QA is skipped and the PR goes straight to review.
-- **File copies:** the designer, tester and knowledge agents copy and extract files only through `script/agents/backup_design`, `copy_screenshots` and `extract_guide`, which take fixed arguments.
-- **Domain sources:** the knowledge agent reads `cf/docs` first, then the CrossFit L1 and L2 Training Guide PDFs in `cf/docs/sources/` (git-ignored). `extract_guide` downloads a missing guide from its URL in `cf/docs/references.md`, and checks that it's a PDF.
-- **Pause:** add `agent:paused` to the pinned "Agent pipeline" issue. Running sessions finish, and nothing new starts.
-- **Logs:** `~/Library/Logs/wod-tracker-agents/pm.log`.
-- **Retrospectives:** every agent ends its final comment with an `<!-- agent-retro -->` block on how its stage went. The PM adds a measured `agent-metrics` line from `script/agents/run_metrics`.
-- **Weekly run:** on the first tick after Monday 06:00, the PM consolidates the week's feedback. It posts the summary on the pinned issue under `<!-- agent-retro-summary -->` and takes at most 3 actions.
-- **Self-improvement:** the PM may change only AGENTS.md, only through an `agent:pipeline` PR Matt reviews. Claude Code lets only a person approve writes to `.claude/agents/`, so agent definition changes, like script and permission changes, arrive as `agent:pipeline` issues with the exact proposed diff for Matt to apply.
+Unattended agents build `agent:`-labeled issues end to end. The pipeline, its agent definitions and its board rules live in [Yanchek99/wod-tracker-agents](https://github.com/Yanchek99/wod-tracker-agents). Worktree `agent-N` gets its own databases, `wodtracker_development_N` and `wodtracker_test_N` (`config/worktree_database.rb`).
 
 ## Agent Behavioral Guidelines
 

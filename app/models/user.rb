@@ -28,7 +28,8 @@ class User < ApplicationRecord
   has_many :athlete_capabilities, dependent: :destroy
   has_many :movement_logs, through: :logs
   has_many :workouts, -> { distinct }, through: :logs
-  has_many :movements, -> { distinct }, through: :movement_logs
+  # Unordered: DISTINCT can't sort by the movement_logs.id order inherited from Log#movement_logs.
+  has_many :movements, -> { distinct.unscope(:order) }, through: :movement_logs
   has_many :subscriptions, dependent: :destroy
   has_many :sugarwod_imports, dependent: :destroy
   has_many :programs, through: :subscriptions do

@@ -84,7 +84,7 @@ class ProgramsIndexTest < ActionDispatch::IntegrationTest
   test 'the whole row is clickable through the name link, with the actions kept above it' do
     get programs_url
 
-    assert_select row_for('Crossfit'), 'a.program-name.stretched-link[href=?]', program_path(programs(:crossfit))
+    assert_select row_for('Crossfit'), 'a.program-name[class~="after:inset-0"][href=?]', program_path(programs(:crossfit))
     assert_select row_for('Crossfit'), '.program-actions'
   end
 

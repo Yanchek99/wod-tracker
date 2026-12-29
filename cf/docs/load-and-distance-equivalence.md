@@ -88,6 +88,49 @@ The mile → 1600 m convention matches CrossFit's benchmark usage (e.g. the 1-mi
 runs in Murph and similar) and the app's existing seeds. `foot`/`inch` distances
 and all height cases are left unchanged (see scope note above).
 
+## Substitution equivalence: Run ↔ machines (non-CrossFit source)
+
+This section is **not** a unit equivalence. A run and a machine are different
+movements, so these values belong to a lateral monostructural substitution: they
+convert a run distance into the machine distance or calories that keep the
+stimulus. They come from published scaling charts outside the CrossFit L1/L2
+guides (#2021) and are not source-confirmed by CrossFit. Code:
+`MonostructuralConversion`.
+
+Distance → distance, female/male, per 400 m run (scales linearly with the run
+distance):
+
+| Substitute | Meters per 400 m run |
+|------------|----------------------|
+| Row        | 400/500              |
+| Ski Erg    | 400/500              |
+| Bike Erg   | 800/1,000            |
+| Air Bike   | 900/1,250            |
+
+Distance → calories, female/male, by run distance band:
+
+| Run (m) | Typical time | Row / Ski / Bike Erg (cal) | Air Bike (cal) |
+|---------|--------------|----------------------------|----------------|
+| 200     | 0:45–1:00    | 12/15                      | 12/15          |
+| 400     | 1:30–2:00    | 32/40                      | 24/32          |
+| 600     | 2:30–3:00    | 40/50                      | 36/45          |
+| 800     | 3:30–4:00    | 60/75                      | 48/60          |
+| 1,200   | 5:00–6:00    | 80/100                     | 75/90          |
+| 1,600   | 7:00–9:00    | 125/150                    | 90/150 (suspect) |
+| 5,000   | 17:00–22:00  | 320/400                    | 240/300        |
+| 10,000  | 40:00–50:00  | 640/800                    | 480/600        |
+
+- Row, Ski Erg and Bike Erg calories count as equal, as the chart does.
+- A run distance between rows uses the next band up (300 m → the 400 m row).
+  Beyond 10,000 m there is no conversion.
+- The 1,600 m Air Bike row (90/150) breaks the roughly 80% female/male pattern
+  and looks like a typo in the source. It is kept as published until confirmed.
+- The machine → Run direction is derived from these same tables, never stored
+  separately. Machine calories map back to the run distance of the smallest band
+  whose calories are at least the given value.
+- Only Run ↔ these four machines convert. Other pairs (machine ↔ machine,
+  double-under → machine) have no conversion.
+
 ## Fallback rule (non-standard values)
 
 For a load or distance whose input unit is not lb/m and whose value is not in the

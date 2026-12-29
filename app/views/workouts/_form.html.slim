@@ -6,36 +6,35 @@
 
 = simple_form_for @workout, wrapper: :vertical_form, html: { class: 'workout-form', data: { controller: 'ladder-fields' } } do |f|
   = hidden_field_tag :schedule_program_id, schedule_program_id if schedule_program_id
-  - tooltip_button = ->(title) { content_tag(:button, content_tag(:i, '', class: 'fa-solid fa-circle-info', aria: { hidden: true }), type: 'button', class: 'workout-form__help', data: { controller: 'tooltip', 'bs-animation': false, 'bs-toggle': 'tooltip', 'bs-title': title }, aria: { label: title }) }
   - field_label = ->(attribute, label, title) do
-    - safe_join([f.label(attribute, label, class: 'form-label mb-0'), tooltip_button.call(title)], ' ')
+    - safe_join([f.label(attribute, label, class: 'form-label mb-0'), help_tooltip(title)], ' ')
   = f.error_notification
-  .form-inputs.row.g-2
-    .col-12 = f.input :name, input_html: { value: f.object.name || generate_workout_name }
-    .col-4.col-md-3 data-ladder-fields-target="row" hidden=ladder_hidden
+  .form-inputs.grid.grid-cols-12.gap-2
+    .col-span-12 = f.input :name, input_html: { value: f.object.name || generate_workout_name }
+    div class="col-span-4 md:col-span-3" data-ladder-fields-target="row" hidden=ladder_hidden
       = f.input :ladder_step, label: 'Ascending ladder step', hint: "reps added each round (start is each exercise's reps)", input_html: { data: { 'ladder-fields-target': 'step input', action: 'input->ladder-fields#toggle' } }
-    .col-4.col-md-3
+    div class="col-span-4 md:col-span-3"
       .workout-form__field-label = f.label :score_type, 'For', class: 'form-label mb-0'
       = f.input :score_type, collection: Metric.workout_measurements, label: false
-    .col-4.col-md-3
+    div class="col-span-4 md:col-span-3"
       .workout-form__field-label = field_label.call(:team_size, 'Athletes', 'blank = individual')
       = f.input :team_size, label: false, hint: false
-    .col-4.col-md-3
+    div class="col-span-4 md:col-span-3"
       .workout-form__field-label = f.label :time_cap, 'Time cap', class: 'form-label mb-0'
       = f.input :time_cap, label: false
-    .col-12
+    .col-span-12
       = f.label :notes, class: 'form-label'
       = f.rich_text_area :notes
   hr
   h3 Intended stimulus
-  .form-inputs.row.g-2
-    .col-12
+  .form-inputs.grid.grid-cols-12.gap-2
+    .col-span-12
       = f.label :intended_stimulus_notes, 'Notes', class: 'form-label mb-0'
       = f.input :intended_stimulus_notes, as: :text, label: false, hint: 'The effect the workout should produce — the target a coach scales toward. Not a prescribed pace.', input_html: { rows: 3 }
-    .col-6.col-md-3
+    div class="col-span-6 md:col-span-3"
       .workout-form__field-label = field_label.call(:stimulus_range_low, 'Expected result (low)', "in the workout's score unit: seconds, total reps, or rounds")
       = f.input :stimulus_range_low, label: false, hint: false
-    .col-6.col-md-3
+    div class="col-span-6 md:col-span-3"
       .workout-form__field-label = field_label.call(:stimulus_range_high, 'Expected result (high)', 'high end of the range, or a lone ceiling on its own')
       = f.input :stimulus_range_high, label: false, hint: false
   hr

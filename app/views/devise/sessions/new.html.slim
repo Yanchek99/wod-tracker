@@ -4,15 +4,15 @@
   .form-inputs
     = f.input :email, required: false, autofocus: resource.email.blank?
     = render 'devise/shared/password_field', f: f, attribute: :password, label: 'Password', autocomplete: 'current-password', autofocus: resource.email.present?
-  .auth-options.d-flex.justify-content-between.align-items-center.mb-3
+  .auth-options.flex.justify-between.items-center.mb-4
     = f.input :remember_me, as: :boolean if devise_mapping.rememberable?
     - if devise_mapping.recoverable?
-      = link_to "Forgot password?", new_password_path(resource_name), class: 'small'
-  .form-actions.d-grid
+      = link_to "Forgot password?", new_password_path(resource_name), class: 'text-[.875em]'
+  .form-actions.grid
     = f.button :submit, "Log in", class: 'btn btn-primary'
 div data-controller="passkey" data-passkey-options-url-value=options_passkey_session_path data-passkey-url-value=passkey_session_path data-passkey-cancelled-message-value="No passkey was used. If you haven't added one yet, log in with your password, then add a passkey under Edit User."
   div hidden=true data-passkey-target="supported"
-    button.btn.btn-outline-secondary.w-100.mt-3 type="button" data-action="passkey#authenticate"
-      = icon(:key_round, class: 'me-2')
+    button.btn.btn-outline-secondary.w-full.mt-4 type="button" data-action="passkey#authenticate"
+      = icon(:key_round, class: 'mr-2')
       | Log in with a passkey
-  p.text-danger.small.mt-2.mb-0 hidden=true role="alert" data-passkey-target="error"
+  p class="text-danger text-[.875em] mt-2 mb-0" hidden=true role="alert" data-passkey-target="error"

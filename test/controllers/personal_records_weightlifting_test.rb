@@ -16,7 +16,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 1
+    assert_select '.font-semibold', text: 'Back Squat', count: 1
     load_values = response.body.scan(/(\d+) lbs/).flatten.map(&:to_i)
     heavy_index = load_values.index(315)
     light_index = load_values.index(275)
@@ -31,7 +31,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Deadlift', count: 0
+    assert_select '.font-semibold', text: 'Deadlift', count: 0
   end
 
   test 'weightlifting shows one PR without an expand block when a movement has a single rep-max' do
@@ -42,8 +42,8 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 1
-    assert_select '[hidden]', count: 0
+    assert_select '.font-semibold', text: 'Back Squat', count: 1
+    assert_select '.list-group [hidden]', count: 0
     assert_select 'main.app-content button', count: 0
   end
 
@@ -55,7 +55,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 1
+    assert_select '.font-semibold', text: 'Back Squat', count: 1
     assert_select 'a', text: '405 lbs'
     assert_no_match(/\bRM\b/, response.body)
   end
@@ -68,7 +68,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 1
+    assert_select '.font-semibold', text: 'Back Squat', count: 1
     assert_select 'a', text: '145 lbs'
     assert_match(/Max/, response.body)
     assert_no_match(/0RM/, response.body)
@@ -97,7 +97,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 0
+    assert_select '.font-semibold', text: 'Back Squat', count: 0
   end
 
   test 'weightlifting shows an empty state when the user has no weightlifting PRs' do
@@ -115,7 +115,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 0
+    assert_select '.font-semibold', text: 'Back Squat', count: 0
   end
 
   test 'weightlifting labels a captured set breakdown by its largest verified unbroken set, not the raw total' do
@@ -126,7 +126,7 @@ class PersonalRecordsWeightliftingTest < ActionDispatch::IntegrationTest
     get family_user_personal_records_url(users(:mathew), family: 'weightlifting')
 
     assert_response :success
-    assert_select '.fw-semibold', text: 'Back Squat', count: 1
+    assert_select '.font-semibold', text: 'Back Squat', count: 1
     assert_match(/21RM/, response.body)
     assert_no_match(/45RM/, response.body)
   end

@@ -26,7 +26,7 @@ class WorkoutCardToolbarTest < ApplicationSystemTestCase
         assert_button 'Done'
         assert_no_link 'Delete Exercise'
       end
-      assert_no_selector '.d-grid'
+      assert_no_selector '.btn.w-full'
     end
 
     click_on 'Add Segment'
@@ -40,7 +40,7 @@ class WorkoutCardToolbarTest < ApplicationSystemTestCase
         assert_button 'Done'
         assert_link 'Delete Segment'
       end
-      assert_no_selector '.d-grid'
+      assert_no_selector '.btn.w-full'
     end
   end
 

@@ -1,0 +1,82 @@
+/* The workout card shared by the workout page, the Schedule and the program pages. */
+
+.workout-card {
+  padding: 1.25rem;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: #fff;
+
+  @variant md {
+    padding: 1.6rem 1.9rem;
+  }
+}
+
+.workout-program {
+  margin-bottom: .1rem;
+  color: var(--color-muted-ui);
+  font-size: .875rem;
+
+  a {
+    color: inherit;
+  }
+}
+
+.workout-name-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+
+.workout-name {
+  flex: 1;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.workout-actions {
+  display: flex;
+  gap: .4rem;
+
+  .btn-icon {
+    display: inline-flex;
+    padding: .5rem;
+    line-height: 0;
+
+    &:not(:active) {
+      color: var(--color-ink-soft);
+    }
+  }
+}
+
+.workout-posted {
+  margin: 0 0 1rem;
+  color: var(--color-muted-ui);
+  font-size: .875rem;
+}
+
+.workout-objective {
+  margin-bottom: .75rem;
+  font-weight: 600;
+}
+
+.workout-exercises {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: .25rem 0;
+    font-weight: 500;
+  }
+}
+
+.workout-time-cap {
+  margin: .5rem 0 0;
+  color: var(--color-muted-ui);
+}
+
+.workout-inline-notes {
+  margin-top: 1rem;
+}

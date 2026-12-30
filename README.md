@@ -7,7 +7,7 @@ WOD Tracker
 An open source webapp to track your workout of the day capturing key points of data.
 
 ## System Requirements
-- [PostgreSQL](https://www.postgresql.org)
+- [Docker](https://www.docker.com) (runs [PostgreSQL](https://www.postgresql.org))
 - [Yarn](https://yarnpkg.com/en/)
 - [RVM](https://rvm.io)
 
@@ -22,9 +22,12 @@ An open source webapp to track your workout of the day capturing key points of d
 - run `yarn`
 
 ## Database
-- If using a Mac with homebrew you can install postgresql by running `brew install postgresql`
+- Start PostgreSQL with `docker compose up -d --wait`, and stop it with `docker compose stop`
+- For `psql` and `rails dbconsole` on a Mac with homebrew run `brew install libpq && brew link --force libpq`
 - Run `rails db:setup` (If this is the first time you are setting the app up, else run `rails db:migrate`)
 - Run `rails db:seed`
+- Each worktree in `.claude/worktrees` has its own test database. Create it with `rails db:test:prepare`
+- After removing worktrees, run `rails worktrees:prune_databases` to list the databases they left behind, and add `DROP=1` to permanently delete them
 
 ## Testing
 - run `rails test`

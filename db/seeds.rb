@@ -591,7 +591,8 @@ rope_climb = Movement.find_or_initialize_by(name: 'Rope Climb').tap do |movement
   movement.save!
 end
 row = Movement.find_or_initialize_by(name: 'Row').tap do |movement|
-  movement.assign_attributes(family: :monostructural, function_roles: { primary: [:horizontal_pull] }, equipment: :machine, skill_level: :basic, breakable: false)
+  movement.assign_attributes(family: :monostructural, function_roles: { primary: [:horizontal_pull] }, equipment: :machine,
+                             skill_level: :basic, breakable: false)
   movement.save!
 end
 run = Movement.find_or_initialize_by(name: 'Run').tap do |movement|
@@ -1284,6 +1285,11 @@ banded_strict_pull_up = Movement.find_or_initialize_by(name: 'Banded Strict Pull
                              equipment: :pull_up_bar, skill_level: :basic)
   movement.save!
 end
+box_pistol = Movement.find_or_initialize_by(name: 'Box Pistol').tap do |movement|
+  movement.assign_attributes(family: :gymnastics, function_roles: { primary: [:squat] }, equipment: :box,
+                             skill_level: :intermediate)
+  movement.save!
+end
 hand_elevated_push_up = Movement.find_or_initialize_by(name: 'Hand-elevated Push-up').tap do |movement|
   movement.assign_attributes(family: :gymnastics, function_roles: { primary: [:horizontal_push] }, skill_level: :basic)
   movement.save!
@@ -1372,7 +1378,6 @@ end
 ].each do |seed_file|
   seed_path = Rails.root.join('db/seeds', "#{seed_file}.rb")
   # Evaluate local seed files in this binding so movement locals are shared.
-  # rubocop:disable Security/Eval
+  # rubocop:disable-next Security/Eval
   eval(seed_path.read, binding, seed_path.to_s)
-  # rubocop:enable Security/Eval
 end

@@ -1,6 +1,6 @@
 # Every worktree in .claude/worktrees gets its own test database, so test runs in different
 # worktrees never overwrite each other. Each issue's agent worktree (agent-N) gets its own
-# development database too; Matt's own worktrees share the main checkout's development data.
+# development database too; other worktrees share the main checkout's development data.
 module WorktreeDatabase
   AGENT_WORKTREE = %r{/\.claude/worktrees/agent-(\d+)(?:/|\z)}
   WORKTREE = %r{/\.claude/worktrees/([^/]+)}
